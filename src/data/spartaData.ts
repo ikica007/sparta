@@ -4,7 +4,10 @@ export type PageId =
   | 'misija'
   | 'timovi'
   | 'slike-i-snimci'
-  | 'kontakt';
+  | 'kontakt'
+  | 'admin';
+
+export type MediaType = 'image' | 'video';
 
 export interface NavItem {
   id: PageId;
@@ -12,6 +15,26 @@ export interface NavItem {
   label: string;
   shortLabel: string;
   description: string;
+}
+
+export interface OrgInfo {
+  fullName: string;
+  legalName: string;
+  shortName: string;
+  slogan: string;
+  sloganLines: string[];
+  city: string;
+  coordinates: string;
+  phoneDisplay: string;
+  phoneHref: string;
+  email: string;
+  hours: string;
+  facebookUrl: string;
+  instagramUrl: string;
+  googleMapsUrl: string;
+  googleDirectionsUrl: string;
+  googleMapsEmbedUrl: string;
+  logoUrl: string;
 }
 
 export interface MissionGoal {
@@ -22,7 +45,7 @@ export interface MissionGoal {
 }
 
 export interface TeamUnit {
-  id: 'medicinski' | 'poplave' | 'pozari';
+  id: string;
   code: string;
   name: string;
   category: string;
@@ -33,17 +56,91 @@ export interface TeamUnit {
   equipment: string[];
 }
 
+export type GalleryCategory = 'terenske' | 'timovi' | 'arhiva';
+
 export interface GalleryAsset {
   id: string;
   title: string;
   caption: string;
-  category: 'terenske' | 'timovi' | 'arhiva';
+  category: GalleryCategory;
   location: string;
+  /** URL slike ili snimka (fajl ili YouTube/Vimeo link). */
   image: string;
+  mediaType?: MediaType;
   aspect: 'wide' | 'square' | 'portrait';
 }
 
-export const ORG_INFO = {
+export interface ValueItem {
+  title: string;
+  description: string;
+}
+
+export interface HomeContent {
+  heroTitleTop: string;
+  heroTitleBottom: string;
+  heroLead: string;
+  missionTitle: string;
+  missionText: string;
+  missionImage: string;
+  goalsVisible: boolean;
+  teamsTitle: string;
+  teamsLead: string;
+  mediaTitle: string;
+  mediaLead: string;
+  mediaPreview: string[];
+  contactTitle: string;
+  contactLead: string;
+}
+
+export interface AboutContent {
+  title: string;
+  intro: string;
+  paragraphs: string[];
+  values: ValueItem[];
+  image: string;
+}
+
+export interface MissionContent {
+  title: string;
+  lead: string;
+  goals: MissionGoal[];
+  sectionTitle: string;
+  sectionText: string;
+  images: string[];
+}
+
+export interface TeamsContent {
+  title: string;
+  lead: string;
+  items: TeamUnit[];
+}
+
+export interface MediaContent {
+  title: string;
+  lead: string;
+  videoTitle: string;
+  videoText: string;
+  galleryTitle: string;
+  gallery: GalleryAsset[];
+}
+
+export interface ContactContent {
+  title: string;
+  lead: string;
+}
+
+export interface SiteContent {
+  orgInfo: OrgInfo;
+  home: HomeContent;
+  about: AboutContent;
+  mission: MissionContent;
+  teams: TeamsContent;
+  media: MediaContent;
+  contact: ContactContent;
+  updatedAt?: string;
+}
+
+export const ORG_INFO: OrgInfo = {
   fullName: 'Humanitarna organizacija SPARTA Crna Gora',
   legalName: 'Dobrovoljno udruženje „Humanitarna organizacija Sparta Crna Gora“',
   shortName: 'SPARTA CRNA GORA',
@@ -354,3 +451,239 @@ export const GALLERY_ASSETS: GalleryAsset[] = [
     aspect: 'portrait',
   },
 ];
+
+
+/* ------------------------------------------------------------------ */
+/*  Podrazumijevani sadržaj — koristi se dok admin ne sačuva izmjene  */
+/* ------------------------------------------------------------------ */
+
+export const DEFAULT_SITE_CONTENT: SiteContent = {
+  orgInfo: ORG_INFO,
+  home: {
+    heroTitleTop: 'Humanitarna organizacija',
+    heroTitleBottom: 'SPARTA Crna Gora',
+    heroLead:
+      'Pružanje prve pomoći tokom i nakon elementarnih nepogoda, obuke građana za reagovanje u vanrednim situacijama i podrška zajednicama širom Crne Gore.',
+    missionTitle: 'Naša misija',
+    missionText:
+      'Dobrovoljno udruženje „Humanitarna organizacija SPARTA Crna Gora“ osnovano je u Bijelom Polju kao prva organizacija ovog tipa u Crnoj Gori. Posvećeni smo obučavanju građana, opremanju terenskih jedinica i brzoj pomoći u kriznim situacijama.',
+    missionImage: '/media/field-rafting-team.jpg',
+    goalsVisible: true,
+    teamsTitle: 'Specijalizovani timovi',
+    teamsLead: 'Tri operativne jedinice spremne za reagovanje u svakoj situaciji.',
+    mediaTitle: 'Slike i snimci sa terena',
+    mediaLead: 'Prikaz obuka, terenskih vježbi i humanitarnih akcija.',
+    mediaPreview: [
+      '/media/field-water-rescue.jpg',
+      '/media/field-forest-patrol.jpg',
+      '/media/field-hoodie-team.jpg',
+    ],
+    contactTitle: 'Kontakt',
+    contactLead:
+      'Javite nam se za volontiranje, zakazivanje obuke prve pomoći ili podršku u zajednici.',
+  },
+  about: {
+    title: ABOUT_COPY.title,
+    intro: ABOUT_COPY.intro,
+    paragraphs: ABOUT_COPY.paragraphs,
+    values: ABOUT_COPY.values,
+    image: '/media/field-hoodie-team.jpg',
+  },
+  mission: {
+    title: 'Naša misija i ciljevi',
+    lead: 'Djelujemo preventivno prije nepogoda, operativno tokom vanrednih situacija i solidarno u periodu oporavka zajednice.',
+    goals: MISSION_GOALS,
+    sectionTitle: 'Od obuke do terenske akcije',
+    sectionText:
+      'Kroz zajedničke vježbe sa srodnim organizacijama u zemlji i regionu, članovi SPARTA Crna Gora usavršavaju postupke za požare, poplave i nepristupačne terene.',
+    images: [
+      '/media/field-fire-hose.jpg',
+      '/media/field-water-rescue.jpg',
+      '/media/field-forest-patrol.jpg',
+    ],
+  },
+  teams: {
+    title: 'Specijalizovani timovi',
+    lead: 'Tri operativne jedinice obučene za prvu pomoć, spašavanje na vodi i evakuaciju u uslovima požara.',
+    items: TEAMS,
+  },
+  media: {
+    title: 'Slike i snimci',
+    lead: 'Fotografije i terenski prikazi sa obuka, vježbi i humanitarnih aktivnosti.',
+    videoTitle: 'Video snimci',
+    videoText:
+      'Sve video zapise sa terenskih vježbi i akcija pratite na našim zvaničnim kanalima.',
+    galleryTitle: 'Galerija',
+    gallery: GALLERY_ASSETS.map((asset) => ({ ...asset, mediaType: 'image' as MediaType })),
+  },
+  contact: {
+    title: 'Kontakt i lokacija',
+    lead: 'Kontaktirajte nas za prijave volontera, obuke iz prve pomoći i saradnju sa organizacijom.',
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/*  Pomoćne funkcije                                                   */
+/* ------------------------------------------------------------------ */
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Spaja sačuvani sadržaj sa podrazumijevanim, da sajt nikad ne pukne zbog polja koje fali. */
+function mergeDeep<T>(base: T, incoming: unknown): T {
+  if (Array.isArray(base)) {
+    return (Array.isArray(incoming) ? incoming : base) as T;
+  }
+  if (isPlainObject(base)) {
+    const result: Record<string, unknown> = { ...base };
+    if (isPlainObject(incoming)) {
+      for (const key of Object.keys(base)) {
+        result[key] = mergeDeep((base as Record<string, unknown>)[key], incoming[key]);
+      }
+      if (typeof incoming.updatedAt === 'string') {
+        result.updatedAt = incoming.updatedAt;
+      }
+    }
+    return result as T;
+  }
+  if (incoming === undefined || incoming === null) return base;
+  if (typeof base === 'string') return (typeof incoming === 'string' ? incoming : base) as T;
+  if (typeof base === 'boolean') return (typeof incoming === 'boolean' ? incoming : base) as T;
+  if (typeof base === 'number') return (typeof incoming === 'number' ? incoming : base) as T;
+  return incoming as T;
+}
+
+export function normalizeSiteContent(raw: unknown): SiteContent {
+  const merged = mergeDeep(DEFAULT_SITE_CONTENT, raw);
+  const asString = (v: unknown) => (typeof v === 'string' ? v : '');
+  const asStringList = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+
+  // Linkovi smiju biti samo https / tel: / mailto: — zaštita od zlonamjernih adresa.
+  const org = merged.orgInfo;
+  const fallbackOrg = DEFAULT_SITE_CONTENT.orgInfo;
+  const httpsOnly = (v: string, fallback: string) => (/^https:\/\//i.test(v.trim()) ? v.trim() : fallback);
+  org.facebookUrl = httpsOnly(org.facebookUrl, fallbackOrg.facebookUrl);
+  org.instagramUrl = httpsOnly(org.instagramUrl, fallbackOrg.instagramUrl);
+  org.googleMapsUrl = httpsOnly(org.googleMapsUrl, fallbackOrg.googleMapsUrl);
+  org.googleDirectionsUrl = httpsOnly(org.googleDirectionsUrl, fallbackOrg.googleDirectionsUrl);
+  org.googleMapsEmbedUrl = httpsOnly(org.googleMapsEmbedUrl, fallbackOrg.googleMapsEmbedUrl);
+  org.phoneHref = /^tel:[+\d]+$/.test(org.phoneHref) ? org.phoneHref : fallbackOrg.phoneHref;
+  org.logoUrl = isSafeMediaUrl(org.logoUrl) ? org.logoUrl : fallbackOrg.logoUrl;
+
+  merged.about.paragraphs = asStringList(merged.about.paragraphs);
+  merged.about.values = (merged.about.values || [])
+    .filter(isPlainObject)
+    .map((v) => ({ title: asString(v.title), description: asString(v.description) }));
+  merged.home.mediaPreview = asStringList(merged.home.mediaPreview);
+  merged.mission.images = asStringList(merged.mission.images);
+  merged.mission.goals = (merged.mission.goals || [])
+    .filter(isPlainObject)
+    .map((g, i) => ({
+      number: String(i + 1).padStart(2, '0'),
+      title: asString(g.title),
+      description: asString(g.description),
+      scope: asString(g.scope),
+    }));
+  merged.teams.items = (merged.teams.items || [])
+    .filter(isPlainObject)
+    .map((t, i) => ({
+      id: asString(t.id) || `tim-${i + 1}`,
+      code: `TIM ${String(i + 1).padStart(2, '0')}`,
+      name: asString(t.name),
+      category: asString(t.category),
+      summary: asString(t.summary),
+      description: asString(t.description),
+      image: asString(t.image),
+      capabilities: asStringList(t.capabilities),
+      equipment: asStringList(t.equipment),
+    }));
+  merged.media.gallery = (merged.media.gallery || [])
+    .filter(isPlainObject)
+    .map((g, i) => {
+      const category = ['terenske', 'timovi', 'arhiva'].includes(g.category as string)
+        ? (g.category as GalleryCategory)
+        : 'terenske';
+      const aspect = ['wide', 'square', 'portrait'].includes(g.aspect as string)
+        ? (g.aspect as GalleryAsset['aspect'])
+        : 'wide';
+      const src = asString(g.image);
+      const mediaType: MediaType =
+        g.mediaType === 'video' || g.mediaType === 'image'
+          ? g.mediaType
+          : detectMediaType(src);
+      return {
+        id: asString(g.id) || `media-${i + 1}`,
+        title: asString(g.title),
+        caption: asString(g.caption),
+        category,
+        location: asString(g.location),
+        image: src,
+        mediaType,
+        aspect,
+      };
+    });
+  return merged;
+}
+
+/** Dozvoljeni su samo lokalni fajlovi (/media/...) i https linkovi. */
+export function isSafeMediaUrl(src: string | undefined | null): src is string {
+  if (!src || typeof src !== 'string') return false;
+  const value = src.trim();
+  if (value.startsWith('/') && !value.startsWith('//')) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function getYouTubeId(url: URL): string | null {
+  const host = url.hostname.replace(/^www\.|^m\./, '');
+  if (host === 'youtu.be') {
+    return url.pathname.split('/').filter(Boolean)[0] || null;
+  }
+  if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    if (url.pathname === '/watch') return url.searchParams.get('v');
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (['embed', 'shorts', 'live', 'v'].includes(parts[0]) && parts[1]) return parts[1];
+  }
+  return null;
+}
+
+/** Pretvara YouTube / Vimeo link u embed adresu. Za obične video fajlove vraća null. */
+export function getEmbedVideoUrl(src: string): string | null {
+  try {
+    const url = new URL(src.trim());
+    const youtubeId = getYouTubeId(url);
+    if (youtubeId && /^[\w-]{6,20}$/.test(youtubeId)) {
+      return `https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`;
+    }
+    const host = url.hostname.replace(/^www\./, '');
+    if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      const id = url.pathname.split('/').filter(Boolean).find((p) => /^\d+$/.test(p));
+      if (id) return `https://player.vimeo.com/video/${id}`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/** Sličica za YouTube snimak (za galeriju), ako postoji. */
+export function getVideoThumbnail(src: string): string | null {
+  try {
+    const id = getYouTubeId(new URL(src.trim()));
+    return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+  } catch {
+    return null;
+  }
+}
+
+export function detectMediaType(src: string): MediaType {
+  if (!src) return 'image';
+  if (getEmbedVideoUrl(src)) return 'video';
+  return /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(src) ? 'video' : 'image';
+}

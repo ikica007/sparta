@@ -1,13 +1,15 @@
 import { ExternalLink } from 'lucide-react';
-import { ORG_INFO } from '../data/spartaData';
+import type { SiteContent } from '../data/spartaData';
 import { ContactForm } from '../components/ContactForm';
 import { ScrollReveal } from '../components/MotionPrimitives';
 
 interface ContactPageProps {
+  content: SiteContent;
   defaultTopic?: string;
 }
 
-export function ContactPage({ defaultTopic }: ContactPageProps) {
+export function ContactPage({ content, defaultTopic }: ContactPageProps) {
+  const ORG_INFO = content.orgInfo;
   return (
     <div>
       <section className="bg-white border-b border-zinc-200">
@@ -17,11 +19,10 @@ export function ContactPage({ defaultTopic }: ContactPageProps) {
               className="font-display uppercase tracking-tight text-[#0B0B0C] max-w-4xl leading-[1.05]"
               style={{ fontSize: 'clamp(2rem, 4.2vw, 3.25rem)' }}
             >
-              Kontakt i lokacija
+              {content.contact.title}
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-zinc-600 max-w-3xl leading-relaxed">
-              Kontaktirajte nas za prijave volontera, obuke iz prve pomoći i saradnju sa
-              organizacijom.
+            <p className="mt-5 text-base sm:text-lg text-zinc-600 max-w-3xl leading-relaxed whitespace-pre-line">
+              {content.contact.lead}
             </p>
           </ScrollReveal>
         </div>
@@ -67,7 +68,7 @@ export function ContactPage({ defaultTopic }: ContactPageProps) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-between px-5 py-3.5 rounded-2xl bg-white border border-zinc-200 text-sm font-semibold text-[#0B0B0C] hover:border-[#0B0B0C] transition-colors"
                 >
-                  <span>Instagram · @sparta.cg</span>
+                  <span>Instagram</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
                 <a
@@ -76,14 +77,19 @@ export function ContactPage({ defaultTopic }: ContactPageProps) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-between px-5 py-3.5 rounded-2xl bg-white border border-zinc-200 text-sm font-semibold text-[#0B0B0C] hover:border-[#0B0B0C] transition-colors"
                 >
-                  <span>Facebook · NVO Sparta Crna Gora</span>
+                  <span>Facebook</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
               </div>
             </ScrollReveal>
 
             <ScrollReveal delay={0.08} className="lg:col-span-7">
-              <ContactForm key={defaultTopic || 'default'} defaultTopic={defaultTopic} />
+              <ContactForm
+                key={defaultTopic || 'default'}
+                defaultTopic={defaultTopic}
+                email={ORG_INFO.email}
+                extraTopics={content.teams.items.map((t) => t.name)}
+              />
             </ScrollReveal>
           </div>
         </div>

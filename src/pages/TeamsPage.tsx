@@ -1,28 +1,28 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import { PageId, TEAMS, TeamUnit } from '../data/spartaData';
+import type { PageId, SiteContent } from '../data/spartaData';
 import { SpartaImage } from '../components/SpartaImage';
 import { ScrollReveal } from '../components/MotionPrimitives';
 
 const EASE_CLEAN = [0.22, 1, 0.36, 1] as const;
 
 interface TeamsPageProps {
+  content: SiteContent;
   onNavigate: (page: PageId, teamTopic?: string) => void;
 }
 
-type TeamFilter = 'all' | TeamUnit['id'];
+type TeamFilter = string;
 
-export function TeamsPage({ onNavigate }: TeamsPageProps) {
+export function TeamsPage({ content, onNavigate }: TeamsPageProps) {
   const [filter, setFilter] = useState<TeamFilter>('all');
+  const TEAMS = content.teams.items;
 
   const filteredTeams = filter === 'all' ? TEAMS : TEAMS.filter((t) => t.id === filter);
 
   const filterButtons: { id: TeamFilter; label: string }[] = [
     { id: 'all', label: 'Svi timovi' },
-    { id: 'medicinski', label: 'Medicinski tim' },
-    { id: 'poplave', label: 'Poplave i spašavanje' },
-    { id: 'pozari', label: 'Evakuacija i požari' },
+    ...TEAMS.map((team) => ({ id: team.id, label: team.name })),
   ];
 
   return (
@@ -34,11 +34,10 @@ export function TeamsPage({ onNavigate }: TeamsPageProps) {
               className="font-display uppercase tracking-tight text-[#0B0B0C] max-w-4xl leading-[1.05]"
               style={{ fontSize: 'clamp(2rem, 4.2vw, 3.25rem)' }}
             >
-              Specijalizovani timovi
+              {content.teams.title}
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-zinc-600 max-w-3xl leading-relaxed">
-              Tri operativne jedinice obučene za prvu pomoć, spašavanje na vodi i evakuaciju u
-              uslovima požara.
+            <p className="mt-5 text-base sm:text-lg text-zinc-600 max-w-3xl leading-relaxed whitespace-pre-line">
+              {content.teams.lead}
             </p>
 
             <div className="mt-8 inline-flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-[#F7F7F6] border border-zinc-200">
@@ -90,7 +89,7 @@ export function TeamsPage({ onNavigate }: TeamsPageProps) {
                     <h2 className="font-display text-2xl sm:text-3xl uppercase text-[#0B0B0C]">
                       {team.name}
                     </h2>
-                    <p className="mt-4 text-base text-zinc-600 leading-relaxed">
+                    <p className="mt-4 text-base text-zinc-600 leading-relaxed whitespace-pre-line">
                       {team.description}
                     </p>
 
@@ -98,16 +97,16 @@ export function TeamsPage({ onNavigate }: TeamsPageProps) {
                       <div>
                         <p className="font-semibold text-[#0B0B0C] mb-2">Zadaci</p>
                         <ul className="space-y-1.5 text-zinc-600">
-                          {team.capabilities.map((cap) => (
-                            <li key={cap}>{cap}</li>
+                          {team.capabilities.map((cap, i) => (
+                            <li key={`${cap}-${i}`}>{cap}</li>
                           ))}
                         </ul>
                       </div>
                       <div>
                         <p className="font-semibold text-[#0B0B0C] mb-2">Oprema</p>
                         <ul className="space-y-1.5 text-zinc-600">
-                          {team.equipment.map((eq) => (
-                            <li key={eq}>{eq}</li>
+                          {team.equipment.map((eq, i) => (
+                            <li key={`${eq}-${i}`}>{eq}</li>
                           ))}
                         </ul>
                       </div>

@@ -1,11 +1,14 @@
 import { useState, FormEvent } from 'react';
 import { CheckCircle2, AlertCircle, Send, Mail } from 'lucide-react';
-import { ORG_INFO } from '../data/spartaData';
 
 interface ContactFormProps {
   defaultTopic?: string;
   compact?: boolean;
+  email: string;
+  extraTopics?: string[];
 }
+
+const BASE_TOPICS = ['Opšti upit', 'Prijava za volontiranje', 'Obuka iz prve pomoći'];
 
 interface FormErrors {
   name?: string;
@@ -14,7 +17,15 @@ interface FormErrors {
   message?: string;
 }
 
-export function ContactForm({ defaultTopic = 'Opšti upit', compact = false }: ContactFormProps) {
+export function ContactForm({
+  defaultTopic = 'Opšti upit',
+  compact = false,
+  email: orgEmail,
+  extraTopics = [],
+}: ContactFormProps) {
+  const topicOptions = Array.from(
+    new Set([...BASE_TOPICS, ...extraTopics.filter(Boolean), defaultTopic].filter(Boolean))
+  );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -60,7 +71,7 @@ export function ContactForm({ defaultTopic = 'Opšti upit', compact = false }: C
     setSubmitted(false);
   };
 
-  const mailtoHref = `mailto:${ORG_INFO.email}?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:${orgEmail}?subject=${encodeURIComponent(
     `[SPARTA Web] ${topic} — ${name || 'Novi upit'}`
   )}&body=${encodeURIComponent(
     `Ime i prezime: ${name}\nEmail: ${email}\nTelefon: ${phone || 'Nije naveden'}\nTema: ${topic}\n\nPoruka:\n${message}`
@@ -201,12 +212,11 @@ export function ContactForm({ defaultTopic = 'Opšti upit', compact = false }: C
             onChange={(e) => setTopic(e.target.value)}
             className="w-full px-4 py-2.5 rounded-lg bg-[#F7F7F6] border border-zinc-200 text-[#0B0B0C] text-sm focus:outline-none focus:ring-2 focus:ring-[#0B0B0C]"
           >
-            <option value="Opšti upit">Opšti upit</option>
-            <option value="Prijava za volontiranje">Prijava za volontiranje</option>
-            <option value="Obuka iz prve pomoći">Obuka iz prve pomoći</option>
-            <option value="Medicinski tim">Medicinski tim</option>
-            <option value="Tim za poplave i spašavanje">Tim za poplave i spašavanje</option>
-            <option value="Tim za evakuaciju i požare">Tim za evakuaciju i požare</option>
+            {topicOptions.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
           </select>
         </div>
       </div>
