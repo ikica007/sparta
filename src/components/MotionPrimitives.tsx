@@ -7,16 +7,17 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { ORG_INFO } from '../data/spartaData';
+import type { OrgInfo } from '../data/spartaData';
 import { SpartaImage } from './SpartaImage';
 
 const EASE_CLEAN = [0.22, 1, 0.36, 1] as const;
 
 interface LoadingScreenProps {
+  orgInfo: OrgInfo;
   onComplete: () => void;
 }
 
-export function LoadingScreen({ onComplete }: LoadingScreenProps) {
+export function LoadingScreen({ orgInfo, onComplete }: LoadingScreenProps) {
   const prefersReducedMotion = useReducedMotion();
   const [exiting, setExiting] = useState(false);
 
@@ -58,7 +59,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
             {/* Untouched Official SPARTA Helmet Emblem seamlessly on white */}
             <div className="w-40 h-40 sm:w-52 sm:h-52">
               <SpartaImage
-                src={ORG_INFO.logoUrl}
+                src={orgInfo.logoUrl}
                 alt="SPARTA Crna Gora — grb i kaciga"
                 className="w-full h-full object-contain"
               />

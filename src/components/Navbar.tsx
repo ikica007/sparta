@@ -1,19 +1,21 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X, ArrowRight } from 'lucide-react';
-import { NAV_ITEMS, ORG_INFO, PageId } from '../data/spartaData';
+import { NAV_ITEMS, type OrgInfo, type PageId } from '../data/spartaData';
 import { SpartaImage } from './SpartaImage';
 
 const EASE_CLEAN = [0.22, 1, 0.36, 1] as const;
 
 interface NavbarProps {
+  orgInfo: OrgInfo;
   activePage: PageId;
   onNavigate: (page: PageId) => void;
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
 }
 
-export function Navbar({ activePage, onNavigate, menuOpen, setMenuOpen }: NavbarProps) {
+export function Navbar({ orgInfo, activePage, onNavigate, menuOpen, setMenuOpen }: NavbarProps) {
+  const ORG_INFO = orgInfo;
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && menuOpen) {
