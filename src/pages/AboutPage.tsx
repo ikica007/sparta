@@ -1,13 +1,16 @@
 import { ArrowRight } from 'lucide-react';
-import { ABOUT_COPY, ORG_INFO, PageId } from '../data/spartaData';
+import type { PageId, SiteContent } from '../data/spartaData';
 import { SpartaImage } from '../components/SpartaImage';
 import { ParallaxFrame, ScrollReveal } from '../components/MotionPrimitives';
 
 interface AboutPageProps {
+  content: SiteContent;
   onNavigate: (page: PageId, teamTopic?: string) => void;
 }
 
-export function AboutPage({ onNavigate }: AboutPageProps) {
+export function AboutPage({ content, onNavigate }: AboutPageProps) {
+  const ABOUT_COPY = content.about;
+  const ORG_INFO = content.orgInfo;
   return (
     <div>
       <section className="bg-white border-b border-zinc-200">
@@ -19,7 +22,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             >
               {ABOUT_COPY.title}
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-zinc-600 max-w-3xl leading-relaxed">
+            <p className="mt-5 text-base sm:text-lg text-zinc-600 max-w-3xl leading-relaxed whitespace-pre-line">
               {ABOUT_COPY.intro}
             </p>
           </ScrollReveal>
@@ -32,13 +35,13 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <div className="lg:col-span-7 space-y-6">
               {ABOUT_COPY.paragraphs.map((paragraph, idx) => (
                 <ScrollReveal key={idx} delay={0.05 * idx}>
-                  <p className="text-base text-zinc-700 leading-relaxed">{paragraph}</p>
+                  <p className="text-base text-zinc-700 leading-relaxed whitespace-pre-line">{paragraph}</p>
                 </ScrollReveal>
               ))}
 
               <div className="pt-8 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-3 gap-6">
                 {ABOUT_COPY.values.map((val, idx) => (
-                  <ScrollReveal key={val.title} delay={0.05 * idx}>
+                  <ScrollReveal key={`${val.title}-${idx}`} delay={0.05 * idx}>
                     <h3 className="font-semibold text-base text-[#0B0B0C]">{val.title}</h3>
                     <p className="mt-2 text-sm text-zinc-600 leading-relaxed">{val.description}</p>
                   </ScrollReveal>
@@ -62,8 +65,8 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               </ScrollReveal>
 
               <ParallaxFrame
-                src="/media/field-hoodie-team.jpg"
-                alt="Članovi SPARTA Crna Gora"
+                src={ABOUT_COPY.image}
+                alt={ORG_INFO.fullName}
                 className="aspect-[16/10] rounded-2xl bg-zinc-200"
               />
             </div>

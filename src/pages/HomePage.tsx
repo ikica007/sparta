@@ -1,11 +1,6 @@
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import {
-  MISSION_GOALS,
-  ORG_INFO,
-  PageId,
-  TEAMS,
-} from '../data/spartaData';
+import type { PageId, SiteContent } from '../data/spartaData';
 import { SpartaImage } from '../components/SpartaImage';
 import { ContactForm } from '../components/ContactForm';
 import { ParallaxFrame, ScrollReveal } from '../components/MotionPrimitives';
@@ -13,10 +8,16 @@ import { ParallaxFrame, ScrollReveal } from '../components/MotionPrimitives';
 const EASE_CLEAN = [0.22, 1, 0.36, 1] as const;
 
 interface HomePageProps {
+  content: SiteContent;
   onNavigate: (page: PageId, teamTopic?: string) => void;
 }
 
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ content, onNavigate }: HomePageProps) {
+  const { orgInfo, home } = content;
+  const ORG_INFO = orgInfo;
+  const MISSION_GOALS = content.mission.goals;
+  const TEAMS = content.teams.items;
+  const previewAlts = ['Sa terena', 'Terenska aktivnost', 'Članovi SPARTA Crna Gora'];
   return (
     <div>
       {/* 1. Minimalist Hero: SPARTA Helmet Logo + Organization Title */}
@@ -42,8 +43,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="font-display uppercase tracking-tight text-[#0B0B0C] mt-8 leading-[1.02]"
             style={{ fontSize: 'clamp(2rem, 4.6vw, 3.75rem)' }}
           >
-            Humanitarna organizacija
-            <span className="block mt-1">SPARTA Crna Gora</span>
+            {home.heroTitleTop}
+            {home.heroTitleBottom && (
+              <span className="block mt-1">{home.heroTitleBottom}</span>
+            )}
           </motion.h1>
 
           <motion.p
@@ -52,8 +55,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             transition={{ duration: 0.65, delay: 0.22, ease: EASE_CLEAN }}
             className="mt-5 text-base sm:text-lg text-zinc-600 max-w-2xl leading-relaxed"
           >
-            Pružanje prve pomoći tokom i nakon elementarnih nepogoda, obuke građana za
-            reagovanje u vanrednim situacijama i podrška zajednicama širom Crne Gore.
+            {home.heroLead}
           </motion.p>
 
           <motion.div
@@ -87,13 +89,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <ScrollReveal className="lg:col-span-6">
               <h2 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-[#0B0B0C]">
-                Naša misija
+                {home.missionTitle}
               </h2>
-              <p className="mt-5 text-base sm:text-lg text-zinc-600 leading-relaxed">
-                Dobrovoljno udruženje „Humanitarna organizacija SPARTA Crna Gora“ osnovano je u
-                Bijelom Polju kao prva organizacija ovog tipa u Crnoj Gori. Posvećeni smo
-                obučavanju građana, opremanju terenskih jedinica i brzoj pomoći u kriznim
-                situacijama.
+              <p className="mt-5 text-base sm:text-lg text-zinc-600 leading-relaxed whitespace-pre-line">
+                {home.missionText}
               </p>
 
               <div className="mt-8">
@@ -110,14 +109,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             <ScrollReveal delay={0.1} className="lg:col-span-6">
               <ParallaxFrame
-                src="/media/field-rafting-team.jpg"
-                alt="SPARTA tim na rijeci tokom vježbe spašavanja"
+                src={home.missionImage}
+                alt={home.missionTitle}
                 className="aspect-[16/10] rounded-2xl bg-zinc-200"
               />
             </ScrollReveal>
           </div>
 
           {/* Tidy 6 Goals List */}
+          {home.goalsVisible && MISSION_GOALS.length > 0 && (
           <div className="mt-16 pt-12 border-t border-zinc-200 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8">
             {MISSION_GOALS.map((goal, idx) => (
               <ScrollReveal key={goal.number} delay={idx * 0.05}>
@@ -133,6 +133,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </ScrollReveal>
             ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -142,11 +143,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
               <h2 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-[#0B0B0C]">
-                Specijalizovani timovi
+                {home.teamsTitle}
               </h2>
-              <p className="mt-2 text-base text-zinc-600">
-                Tri operativne jedinice spremne za reagovanje u svakoj situaciji.
-              </p>
+              <p className="mt-2 text-base text-zinc-600">{home.teamsLead}</p>
             </div>
             <button
               type="button"
@@ -191,11 +190,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
               <h2 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-white">
-                Slike i snimci sa terena
+                {home.mediaTitle}
               </h2>
-              <p className="mt-2 text-base text-zinc-400">
-                Prikaz obuka, terenskih vježbi i humanitarnih akcija.
-              </p>
+              <p className="mt-2 text-base text-zinc-400">{home.mediaLead}</p>
             </div>
             <button
               type="button"
@@ -208,45 +205,21 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <ScrollReveal>
-              <button
-                type="button"
-                onClick={() => onNavigate('slike-i-snimci')}
-                className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-900 block cursor-pointer group"
-              >
-                <SpartaImage
-                  src="/media/field-water-rescue.jpg"
-                  alt="Spašavanje na vodi"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </button>
-            </ScrollReveal>
-            <ScrollReveal delay={0.08}>
-              <button
-                type="button"
-                onClick={() => onNavigate('slike-i-snimci')}
-                className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-900 block cursor-pointer group"
-              >
-                <SpartaImage
-                  src="/media/field-forest-patrol.jpg"
-                  alt="Terenska patrola u šumi"
-                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                />
-              </button>
-            </ScrollReveal>
-            <ScrollReveal delay={0.14}>
-              <button
-                type="button"
-                onClick={() => onNavigate('slike-i-snimci')}
-                className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-900 block cursor-pointer group"
-              >
-                <SpartaImage
-                  src="/media/field-hoodie-team.jpg"
-                  alt="Članovi SPARTA Crna Gora"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </button>
-            </ScrollReveal>
+            {home.mediaPreview.filter(Boolean).slice(0, 3).map((src, idx) => (
+              <ScrollReveal key={`${src}-${idx}`} delay={idx * 0.07}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('slike-i-snimci')}
+                  className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-900 block cursor-pointer group"
+                >
+                  <SpartaImage
+                    src={src}
+                    alt={previewAlts[idx] || home.mediaTitle}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </button>
+              </ScrollReveal>
+            ))}
           </div>
         </div>
       </section>
@@ -257,12 +230,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <ScrollReveal className="lg:col-span-5">
               <h2 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-[#0B0B0C]">
-                Kontakt
+                {home.contactTitle}
               </h2>
-              <p className="mt-4 text-base text-zinc-600 leading-relaxed">
-                Javite nam se za volontiranje, zakazivanje obuke prve pomoći ili podršku u
-                zajednici.
-              </p>
+              <p className="mt-4 text-base text-zinc-600 leading-relaxed">{home.contactLead}</p>
 
               <div className="mt-8 space-y-3 text-sm text-zinc-700">
                 <p>
@@ -289,7 +259,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </ScrollReveal>
 
             <ScrollReveal delay={0.08} className="lg:col-span-7">
-              <ContactForm compact />
+              <ContactForm
+                compact
+                email={orgInfo.email}
+                extraTopics={TEAMS.map((t) => t.name)}
+              />
             </ScrollReveal>
           </div>
         </div>

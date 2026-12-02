@@ -1,12 +1,16 @@
 import { ArrowRight } from 'lucide-react';
-import { MISSION_GOALS, PageId } from '../data/spartaData';
+import type { PageId, SiteContent } from '../data/spartaData';
 import { ParallaxFrame, ScrollReveal } from '../components/MotionPrimitives';
 
 interface MissionPageProps {
+  content: SiteContent;
   onNavigate: (page: PageId, teamTopic?: string) => void;
 }
 
-export function MissionPage({ onNavigate }: MissionPageProps) {
+export function MissionPage({ content, onNavigate }: MissionPageProps) {
+  const { mission } = content;
+  const MISSION_GOALS = mission.goals;
+  const [imageA, imageB, imageC] = mission.images;
   return (
     <div>
       <section className="bg-white border-b border-zinc-200">
@@ -16,11 +20,10 @@ export function MissionPage({ onNavigate }: MissionPageProps) {
               className="font-display uppercase tracking-tight text-[#0B0B0C] max-w-4xl leading-[1.05]"
               style={{ fontSize: 'clamp(2rem, 4.2vw, 3.25rem)' }}
             >
-              Naša misija i ciljevi
+              {mission.title}
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-zinc-600 max-w-3xl leading-relaxed">
-              Djelujemo preventivno prije nepogoda, operativno tokom vanrednih situacija i
-              solidarno u periodu oporavka zajednice.
+            <p className="mt-5 text-base sm:text-lg text-zinc-600 max-w-3xl leading-relaxed whitespace-pre-line">
+              {mission.lead}
             </p>
           </ScrollReveal>
         </div>
@@ -55,11 +58,10 @@ export function MissionPage({ onNavigate }: MissionPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <ScrollReveal className="lg:col-span-5">
               <h2 className="font-display text-3xl uppercase text-[#0B0B0C]">
-                Od obuke do terenske akcije
+                {mission.sectionTitle}
               </h2>
-              <p className="mt-4 text-base text-zinc-600 leading-relaxed">
-                Kroz zajedničke vježbe sa srodnim organizacijama u zemlji i regionu, članovi
-                SPARTA Crna Gora usavršavaju postupke za požare, poplave i nepristupačne terene.
+              <p className="mt-4 text-base text-zinc-600 leading-relaxed whitespace-pre-line">
+                {mission.sectionText}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <button
@@ -81,23 +83,29 @@ export function MissionPage({ onNavigate }: MissionPageProps) {
             </ScrollReveal>
 
             <div className="lg:col-span-7 grid grid-cols-2 gap-4">
-              <ParallaxFrame
-                src="/media/field-fire-hose.jpg"
-                alt="Protivpožarna obuka"
-                className="aspect-[3/4] rounded-2xl bg-zinc-100"
-              />
+              {imageA && (
+                <ParallaxFrame
+                  src={imageA}
+                  alt={mission.sectionTitle}
+                  className="aspect-[3/4] rounded-2xl bg-zinc-100"
+                />
+              )}
               <div className="space-y-4">
-                <ParallaxFrame
-                  src="/media/field-water-rescue.jpg"
-                  alt="Spašavanje na vodi"
-                  className="aspect-[4/3] rounded-2xl bg-zinc-100"
-                />
-                <ParallaxFrame
-                  src="/media/field-forest-patrol.jpg"
-                  alt="Terenska patrola"
-                  className="aspect-[4/3] rounded-2xl bg-zinc-100"
-                  imgClassName="object-top"
-                />
+                {imageB && (
+                  <ParallaxFrame
+                    src={imageB}
+                    alt={mission.sectionTitle}
+                    className="aspect-[4/3] rounded-2xl bg-zinc-100"
+                  />
+                )}
+                {imageC && (
+                  <ParallaxFrame
+                    src={imageC}
+                    alt={mission.sectionTitle}
+                    className="aspect-[4/3] rounded-2xl bg-zinc-100"
+                    imgClassName="object-top"
+                  />
+                )}
               </div>
             </div>
           </div>
