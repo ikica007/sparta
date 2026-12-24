@@ -3,6 +3,7 @@ export type PageId =
   | 'o-organizaciji'
   | 'misija'
   | 'timovi'
+  | 'humanitarne-akcije'
   | 'slike-i-snimci'
   | 'kontakt'
   | 'admin';
@@ -76,6 +77,8 @@ export interface ValueItem {
 }
 
 export interface HomeContent {
+  /** Fotografija u pozadini početne. Prazno = bijela pozadina. */
+  heroBackground: string;
   heroTitleTop: string;
   heroTitleBottom: string;
   heroLead: string;
@@ -109,9 +112,12 @@ export interface MissionContent {
   images: string[];
 }
 
+export type TeamLogoSize = 'mali' | 'srednji' | 'veliki';
+
 export interface TeamsContent {
   title: string;
   lead: string;
+  logoSize: TeamLogoSize;
   items: TeamUnit[];
 }
 
@@ -122,6 +128,41 @@ export interface MediaContent {
   videoText: string;
   galleryTitle: string;
   gallery: GalleryAsset[];
+}
+
+export type ActionStatus = 'aktuelna' | 'zavrsena';
+
+export interface HumanitarianAction {
+  id: string;
+  title: string;
+  description: string;
+  status: ActionStatus;
+  date: string;
+  location: string;
+  /** Prva slika je naslovna. */
+  images: string[];
+}
+
+export interface ActionsContent {
+  title: string;
+  lead: string;
+  currentTitle: string;
+  pastTitle: string;
+  items: HumanitarianAction[];
+}
+
+export interface Friend {
+  id: string;
+  name: string;
+  logo: string;
+  url: string;
+}
+
+export interface FriendsContent {
+  visible: boolean;
+  title: string;
+  lead: string;
+  items: Friend[];
 }
 
 export interface ContactContent {
@@ -135,7 +176,9 @@ export interface SiteContent {
   about: AboutContent;
   mission: MissionContent;
   teams: TeamsContent;
+  actions: ActionsContent;
   media: MediaContent;
+  friends: FriendsContent;
   contact: ContactContent;
   updatedAt?: string;
 }
@@ -191,15 +234,22 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'Medicinski tim, spašavanje na vodi i zaštita od požara',
   },
   {
-    id: 'slike-i-snimci',
+    id: 'humanitarne-akcije',
     number: '05',
+    label: 'Humanitarne akcije',
+    shortLabel: 'Akcije',
+    description: 'Aktuelne i završene humanitarne akcije',
+  },
+  {
+    id: 'slike-i-snimci',
+    number: '06',
     label: 'Slike i snimci',
     shortLabel: 'Slike i snimci',
     description: 'Autentična foto-dokumentacija i terenski video prikazi',
   },
   {
     id: 'kontakt',
-    number: '06',
+    number: '07',
     label: 'Kontakt i lokacija',
     shortLabel: 'Kontakt',
     description: 'Prijava za volontiranje, obuke i direktna podrška',
@@ -460,6 +510,7 @@ export const GALLERY_ASSETS: GalleryAsset[] = [
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   orgInfo: ORG_INFO,
   home: {
+    heroBackground: '/media/hero-pozadina.jpg',
     heroTitleTop: 'Humanitarna organizacija',
     heroTitleBottom: 'SPARTA Crna Gora',
     heroLead:
@@ -505,7 +556,15 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   teams: {
     title: 'Specijalizovani timovi',
     lead: 'Tri operativne jedinice obučene za prvu pomoć, spašavanje na vodi i evakuaciju u uslovima požara.',
+    logoSize: 'mali',
     items: TEAMS,
+  },
+  actions: {
+    title: 'Humanitarne akcije',
+    lead: 'Akcije koje su u toku i akcije koje smo do sada sproveli.',
+    currentTitle: 'Aktuelne akcije',
+    pastTitle: 'Završene akcije',
+    items: [],
   },
   media: {
     title: 'Slike i snimci',
@@ -515,6 +574,12 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       'Sve video zapise sa terenskih vježbi i akcija pratite na našim zvaničnim kanalima.',
     galleryTitle: 'Galerija',
     gallery: GALLERY_ASSETS.map((asset) => ({ ...asset, mediaType: 'image' as MediaType })),
+  },
+  friends: {
+    visible: true,
+    title: 'Prijatelji organizacije',
+    lead: 'Firme i pojedinci koji podržavaju rad naše organizacije.',
+    items: [],
   },
   contact: {
     title: 'Kontakt i lokacija',
@@ -599,6 +664,28 @@ export function normalizeSiteContent(raw: unknown): SiteContent {
       capabilities: asStringList(t.capabilities),
       equipment: asStringList(t.equipment),
     }));
+  if (!['mali', 'srednji', 'veliki'].includes(merged.teams.logoSize)) {
+    merged.teams.logoSize = 'mali';
+  }
+  merged.actions.items = (merged.actions.items || [])
+    .filter(isPlainObject)
+    .map((a, i) => ({
+      id: asString(a.id) || `akcija-${i + 1}`,
+      title: asString(a.title),
+      description: asString(a.description),
+      status: (a.status === 'zavrsena' ? 'zavrsena' : 'aktuelna') as ActionStatus,
+      date: asString(a.date),
+      location: asString(a.location),
+      images: asStringList(a.images),
+    }));
+  merged.friends.items = (merged.friends.items || [])
+    .filter(isPlainObject)
+    .map((f, i) => ({
+      id: asString(f.id) || `prijatelj-${i + 1}`,
+      name: asString(f.name),
+      logo: asString(f.logo),
+      url: asString(f.url),
+    }));
   merged.media.gallery = (merged.media.gallery || [])
     .filter(isPlainObject)
     .map((g, i) => {
@@ -637,6 +724,21 @@ export function isSafeMediaUrl(src: string | undefined | null): src is string {
     return url.protocol === 'https:';
   } catch {
     return false;
+  }
+}
+
+/** Link ka sajtu prijatelja: „firma.me“ postaje https://firma.me, sve što nije web adresa se odbacuje. */
+export function toExternalUrl(value: string): string | null {
+  const raw = value.trim();
+  if (!raw) return null;
+  const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const url = new URL(candidate);
+    if (!['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.')) return null;
+    if (url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
   }
 }
 
