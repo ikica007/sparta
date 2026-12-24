@@ -24,11 +24,16 @@ import {
   getEmbedVideoUrl,
   getVideoThumbnail,
   normalizeSiteContent,
+  toExternalUrl,
+  type ActionStatus,
+  type Friend,
   type GalleryAsset,
   type GalleryCategory,
+  type HumanitarianAction,
   type MediaType,
   type PageId,
   type SiteContent,
+  type TeamLogoSize,
   type TeamUnit,
 } from '../data/spartaData';
 import { MediaRenderer } from '../components/MediaRenderer';
@@ -45,7 +50,16 @@ interface AdminPageProps {
   onNavigate: (page: PageId) => void;
 }
 
-type TabId = 'osnovno' | 'pocetna' | 'o-nama' | 'misija' | 'timovi' | 'mediji' | 'kontakt';
+type TabId =
+  | 'osnovno'
+  | 'pocetna'
+  | 'o-nama'
+  | 'misija'
+  | 'timovi'
+  | 'akcije'
+  | 'mediji'
+  | 'prijatelji'
+  | 'kontakt';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'osnovno', label: 'Osnovni podaci' },
@@ -53,8 +67,21 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'o-nama', label: 'O organizaciji' },
   { id: 'misija', label: 'Misija' },
   { id: 'timovi', label: 'Timovi' },
+  { id: 'akcije', label: 'Humanitarne akcije' },
   { id: 'mediji', label: 'Slike i snimci' },
+  { id: 'prijatelji', label: 'Prijatelji' },
   { id: 'kontakt', label: 'Kontakt' },
+];
+
+const TEAM_LOGO_SIZES: { id: TeamLogoSize; label: string }[] = [
+  { id: 'mali', label: 'Mali' },
+  { id: 'srednji', label: 'Srednji' },
+  { id: 'veliki', label: 'Veliki' },
+];
+
+const ACTION_STATUSES: { id: ActionStatus; label: string }[] = [
+  { id: 'aktuelna', label: 'Aktuelna (u toku)' },
+  { id: 'zavrsena', label: 'Završena' },
 ];
 
 const CATEGORY_LABELS: Record<GalleryCategory, string> = {
@@ -81,6 +108,19 @@ function moveItem<T>(list: T[], index: number, delta: number): T[] {
   return next;
 }
 
+/** Prihvata adresu, koordinate ili dugi Google Maps link i vraća ono što mapa treba da pokaže. */
+function placeFromInput(input: string): string {
+  const value = input.trim();
+  if (!/^https?:\/\//i.test(value)) return input;
+  const pin = value.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  if (pin) return `${pin[1]}, ${pin[2]}`;
+  const fromQuery = mapQueryFromUrl(value);
+  if (fromQuery) return fromQuery;
+  const center = value.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (center) return `${center[1]}, ${center[2]}`;
+  return input;
+}
+
 function mapQueryFromUrl(url: string): string {
   try {
     const parsed = new URL(url);
@@ -100,7 +140,7 @@ function mapUrlsFor(place: string) {
   return {
     googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${q}`,
     googleDirectionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${q}`,
-    googleMapsEmbedUrl: `https://maps.google.com/maps?q=${q}&t=&z=14&ie=UTF8&iwloc=&output=embed`,
+    googleMapsEmbedUrl: `https://maps.google.com/maps?q=${q}&t=&z=16&ie=UTF8&iwloc=&output=embed`,
   };
 }
 
@@ -218,6 +258,39 @@ function StringListField({
         <Plus className="w-3.5 h-3.5" />
         <span>{addLabel}</span>
       </button>
+    </div>
+  );
+}
+
+function ChoiceField<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { id: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label}>
+      <p className="block text-sm font-medium text-[#0B0B0C] mb-1.5">{label}</p>
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-zinc-100 border border-zinc-200">
+        {options.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={value === option.id}
+            onClick={() => onChange(option.id)}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
+              value === option.id ? 'bg-[#0B0B0C] text-white' : 'text-zinc-600 hover:text-[#0B0B0C]'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -708,11 +781,21 @@ export function AdminPage({
     });
   };
 
-  const { orgInfo, home, about, mission, teams, media, contact } = draft;
+  const { orgInfo, home, about, mission, teams, actions, media, friends, contact } = draft;
 
   const updateTeam = (idx: number, patch: Partial<TeamUnit>) =>
     set('teams', (cur) => ({
       items: cur.items.map((t, i) => (i === idx ? { ...t, ...patch } : t)),
+    }));
+
+  const updateAction = (id: string, patch: Partial<HumanitarianAction>) =>
+    set('actions', (cur) => ({
+      items: cur.items.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+    }));
+
+  const updateFriend = (id: string, patch: Partial<Friend>) =>
+    set('friends', (cur) => ({
+      items: cur.items.map((f) => (f.id === id ? { ...f, ...patch } : f)),
     }));
 
   const updateGallery = (idx: number, patch: Partial<GalleryAsset>) =>
@@ -745,7 +828,9 @@ export function AdminPage({
       onContentSaved(saved);
       setStatus({
         type: 'ok',
-        text: 'Sačuvano. Posjetioci vide izmjene u roku od 1–2 minuta.',
+        text: data.live
+          ? 'Sačuvano. Izmjene su odmah vidljive na sajtu.'
+          : 'Sačuvano. Posjetioci vide izmjene u roku od 5 minuta.',
       });
     } catch {
       setStatus({ type: 'error', text: 'Greška pri povezivanju sa serverom. Pokušajte ponovo.' });
@@ -934,8 +1019,8 @@ export function AdminPage({
               <TextField
                 label="Lokacija na mapi"
                 value={mapQueryFromUrl(orgInfo.googleMapsUrl)}
-                onChange={(v) => set('orgInfo', mapUrlsFor(v))}
-                hint="Upišite adresu kako biste je ukucali u Google Maps, npr. „Ulica bb, Bijelo Polje, Montenegro“."
+                onChange={(v) => set('orgInfo', mapUrlsFor(placeFromInput(v)))}
+                hint="Upišite adresu ili koordinate (npr. 43.0358, 19.7475), ili zalijepite dugi link iz Google Maps. Kratki maps.app.goo.gl link prvo otvorite, pa kopirajte adresu iz pretraživača."
               />
             </Section>
           </>
@@ -944,6 +1029,29 @@ export function AdminPage({
         {/* POČETNA */}
         {tab === 'pocetna' && (
           <>
+            <Section
+              title="Pozadina početne"
+              hint="Velika fotografija iza logoa i naslova. Logo se mijenja u kartici „Osnovni podaci“."
+            >
+              <MediaField
+                label="Slika u pozadini"
+                value={home.heroBackground}
+                onChange={(url) => set('home', { heroBackground: url })}
+                token={token}
+                hint="Najbolje položena fotografija, širine bar 1920 px."
+              />
+              {home.heroBackground && (
+                <button
+                  type="button"
+                  onClick={() => set('home', { heroBackground: '' })}
+                  className={smallButton}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Ukloni pozadinu</span>
+                </button>
+              )}
+            </Section>
+
             <Section title="Glavni naslov">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <TextField
@@ -1237,6 +1345,14 @@ export function AdminPage({
                 onChange={(v) => set('teams', { lead: v })}
               />
             </Section>
+            <Section title="Veličina logoa" hint="Važi za sve timove, na početnoj i na stranici Timovi.">
+              <ChoiceField
+                label="Veličina"
+                options={TEAM_LOGO_SIZES}
+                value={teams.logoSize}
+                onChange={(logoSize) => set('teams', { logoSize })}
+              />
+            </Section>
             <Section title="Timovi">
               {teams.items.map((team, idx) => (
                 <ItemCard
@@ -1271,10 +1387,11 @@ export function AdminPage({
                     onChange={(v) => updateTeam(idx, { description: v })}
                   />
                   <MediaField
-                    label="Slika tima"
+                    label="Logo tima"
                     value={team.image}
                     onChange={(url) => updateTeam(idx, { image: url })}
                     token={token}
+                    hint="Najbolje kvadratna slika. Prikazuje se cijela, bez isijecanja."
                   />
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <StringListField
@@ -1316,6 +1433,235 @@ export function AdminPage({
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Dodaj tim</span>
+              </button>
+            </Section>
+          </>
+        )}
+
+        {/* HUMANITARNE AKCIJE */}
+        {tab === 'akcije' && (
+          <>
+            <Section title="Naslov i uvod">
+              <TextField
+                label="Naslov stranice"
+                value={actions.title}
+                onChange={(v) => set('actions', { title: v })}
+              />
+              <TextField
+                label="Uvodni tekst"
+                multiline
+                value={actions.lead}
+                onChange={(v) => set('actions', { lead: v })}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <TextField
+                  label="Naslov za akcije u toku"
+                  value={actions.currentTitle}
+                  onChange={(v) => set('actions', { currentTitle: v })}
+                />
+                <TextField
+                  label="Naslov za završene akcije"
+                  value={actions.pastTitle}
+                  onChange={(v) => set('actions', { pastTitle: v })}
+                />
+              </div>
+            </Section>
+
+            <Section
+              title={`Akcije (${actions.items.length})`}
+              hint="Kad se akcija završi, samo prebacite status na „Završena“ i ona prelazi u donji dio stranice."
+            >
+              <div className="flex flex-wrap gap-2">
+                {ACTION_STATUSES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() =>
+                      set('actions', (cur) => ({
+                        items: [
+                          {
+                            id: makeId('akcija'),
+                            title: '',
+                            description: '',
+                            status: s.id,
+                            date: '',
+                            location: '',
+                            images: [],
+                          },
+                          ...cur.items,
+                        ],
+                      }))
+                    }
+                    className={smallButton}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{s.id === 'aktuelna' ? 'Dodaj aktuelnu akciju' : 'Dodaj završenu akciju'}</span>
+                  </button>
+                ))}
+              </div>
+
+              {actions.items.map((action, idx) => (
+                <ItemCard
+                  key={action.id}
+                  title={action.title}
+                  index={idx}
+                  total={actions.items.length}
+                  removeLabel="Obriši akciju"
+                  onMove={(d) => set('actions', (cur) => ({ items: moveItem(cur.items, idx, d) }))}
+                  onRemove={() =>
+                    set('actions', (cur) => ({ items: cur.items.filter((a) => a.id !== action.id) }))
+                  }
+                >
+                  <ChoiceField
+                    label="Status"
+                    options={ACTION_STATUSES}
+                    value={action.status}
+                    onChange={(status) => updateAction(action.id, { status })}
+                  />
+                  <TextField
+                    label="Naslov akcije"
+                    value={action.title}
+                    onChange={(v) => updateAction(action.id, { title: v })}
+                  />
+                  <TextField
+                    label="Opis akcije"
+                    multiline
+                    rows={6}
+                    value={action.description}
+                    onChange={(v) => updateAction(action.id, { description: v })}
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <TextField
+                      label="Datum"
+                      placeholder="npr. 24. decembar 2026."
+                      value={action.date}
+                      onChange={(v) => updateAction(action.id, { date: v })}
+                    />
+                    <TextField
+                      label="Mjesto"
+                      placeholder="npr. Bijelo Polje"
+                      value={action.location}
+                      onChange={(v) => updateAction(action.id, { location: v })}
+                    />
+                  </div>
+                  {[...action.images, ''].map((src, i) => (
+                    <div key={i} className="space-y-2">
+                      <MediaField
+                        label={i === 0 ? 'Naslovna slika' : `Slika ${i + 1}`}
+                        value={src}
+                        onChange={(url) =>
+                          set('actions', (cur) => ({
+                            items: cur.items.map((a) => {
+                              if (a.id !== action.id) return a;
+                              const images = [...a.images];
+                              images[i] = url;
+                              return { ...a, images: images.filter(Boolean) };
+                            }),
+                          }))
+                        }
+                        token={token}
+                      />
+                      {src && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateAction(action.id, {
+                              images: action.images.filter((_, n) => n !== i),
+                            })
+                          }
+                          className={smallButton}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Ukloni sliku</span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </ItemCard>
+              ))}
+            </Section>
+          </>
+        )}
+
+        {/* PRIJATELJI ORGANIZACIJE */}
+        {tab === 'prijatelji' && (
+          <>
+            <Section
+              title="Sekcija „Prijatelji organizacije“"
+              hint="Nalazi se ispod slika i snimaka, na početnoj i na stranici Slike i snimci."
+            >
+              <TextField
+                label="Naslov"
+                value={friends.title}
+                onChange={(v) => set('friends', { title: v })}
+              />
+              <TextField
+                label="Tekst"
+                multiline
+                rows={2}
+                value={friends.lead}
+                onChange={(v) => set('friends', { lead: v })}
+              />
+              <label className="flex items-center gap-2.5 text-sm text-[#0B0B0C] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={friends.visible}
+                  onChange={(e) => set('friends', { visible: e.target.checked })}
+                  className="w-4 h-4 accent-[#0B0B0C]"
+                />
+                <span>Prikaži sekciju na sajtu</span>
+              </label>
+            </Section>
+
+            <Section title={`Prijatelji (${friends.items.length})`}>
+              {friends.items.map((friend, idx) => (
+                <ItemCard
+                  key={friend.id}
+                  title={friend.name}
+                  index={idx}
+                  total={friends.items.length}
+                  removeLabel="Obriši prijatelja"
+                  onMove={(d) => set('friends', (cur) => ({ items: moveItem(cur.items, idx, d) }))}
+                  onRemove={() =>
+                    set('friends', (cur) => ({ items: cur.items.filter((f) => f.id !== friend.id) }))
+                  }
+                >
+                  <TextField
+                    label="Ime firme"
+                    value={friend.name}
+                    onChange={(v) => updateFriend(friend.id, { name: v })}
+                  />
+                  <MediaField
+                    label="Logo firme"
+                    value={friend.logo}
+                    onChange={(url) => updateFriend(friend.id, { logo: url })}
+                    token={token}
+                    hint="Najbolje PNG sa providnom ili bijelom pozadinom."
+                  />
+                  <TextField
+                    label="Sajt ili Instagram (nije obavezno)"
+                    placeholder="https://www.firma.me"
+                    value={friend.url}
+                    onChange={(v) => updateFriend(friend.id, { url: v })}
+                    hint={
+                      friend.url.trim() && !toExternalUrl(friend.url)
+                        ? 'Ovo nije ispravna adresa, pa logo neće biti link.'
+                        : undefined
+                    }
+                  />
+                </ItemCard>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  set('friends', (cur) => ({
+                    items: [...cur.items, { id: makeId('prijatelj'), name: '', logo: '', url: '' }],
+                  }))
+                }
+                className={smallButton}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Dodaj prijatelja</span>
               </button>
             </Section>
           </>

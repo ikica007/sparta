@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import type { PageId, SiteContent } from '../data/spartaData';
-import { SpartaImage } from '../components/SpartaImage';
+import { TeamLogo } from '../components/TeamLogo';
 import { ScrollReveal } from '../components/MotionPrimitives';
 
 const EASE_CLEAN = [0.22, 1, 0.36, 1] as const;
@@ -74,43 +74,40 @@ export function TeamsPage({ content, onNavigate }: TeamsPageProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.4, ease: EASE_CLEAN }}
-                className="bg-white rounded-2xl border border-zinc-200 grid grid-cols-1 lg:grid-cols-12 overflow-hidden"
+                className="bg-white rounded-2xl border border-zinc-200 p-6 sm:p-10 flex flex-col md:flex-row gap-6 md:gap-10"
               >
-                <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto lg:h-full bg-zinc-100 overflow-hidden">
-                  <SpartaImage
-                    src={team.image}
-                    alt={team.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <TeamLogo src={team.image} name={team.name} size={content.teams.logoSize} />
 
-                <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between">
+                <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div>
-                    <h2 className="font-display text-2xl sm:text-3xl uppercase text-[#0B0B0C]">
+                    <h2 className="font-display text-2xl sm:text-3xl uppercase text-[#0B0B0C] break-words">
                       {team.name}
                     </h2>
-                    <p className="mt-4 text-base text-zinc-600 leading-relaxed whitespace-pre-line">
-                      {team.description}
-                    </p>
+                    {(team.description || team.summary) && (
+                      <p className="mt-4 text-base text-zinc-600 leading-relaxed whitespace-pre-line">
+                        {team.description || team.summary}
+                      </p>
+                    )}
 
-                    <div className="mt-6 pt-6 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-zinc-700">
-                      <div>
-                        <p className="font-semibold text-[#0B0B0C] mb-2">Zadaci</p>
-                        <ul className="space-y-1.5 text-zinc-600">
-                          {team.capabilities.map((cap, i) => (
-                            <li key={`${cap}-${i}`}>{cap}</li>
+                    {(team.capabilities.some(Boolean) || team.equipment.some(Boolean)) && (
+                      <div className="mt-6 pt-6 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-zinc-700">
+                        {[
+                          { label: 'Zadaci', list: team.capabilities.filter(Boolean) },
+                          { label: 'Oprema', list: team.equipment.filter(Boolean) },
+                        ]
+                          .filter((group) => group.list.length > 0)
+                          .map((group) => (
+                            <div key={group.label}>
+                              <p className="font-semibold text-[#0B0B0C] mb-2">{group.label}</p>
+                              <ul className="space-y-1.5 text-zinc-600">
+                                {group.list.map((entry, i) => (
+                                  <li key={`${entry}-${i}`}>{entry}</li>
+                                ))}
+                              </ul>
+                            </div>
                           ))}
-                        </ul>
                       </div>
-                      <div>
-                        <p className="font-semibold text-[#0B0B0C] mb-2">Oprema</p>
-                        <ul className="space-y-1.5 text-zinc-600">
-                          {team.equipment.map((eq, i) => (
-                            <li key={`${eq}-${i}`}>{eq}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
+                    )}
                   </div>
 
                   <div className="mt-8 pt-6 border-t border-zinc-200 flex justify-end">

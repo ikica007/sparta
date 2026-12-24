@@ -12,10 +12,12 @@ import {
   getEmbedVideoUrl,
   getVideoThumbnail,
   type GalleryAsset,
+  type PageId,
   type SiteContent,
 } from '../data/spartaData';
 import { SpartaImage } from '../components/SpartaImage';
 import { MediaRenderer } from '../components/MediaRenderer';
+import { FriendsSection } from '../components/FriendsSection';
 import { ScrollReveal } from '../components/MotionPrimitives';
 
 const EASE_CLEAN = [0.22, 1, 0.36, 1] as const;
@@ -64,7 +66,12 @@ function GalleryThumb({ item }: { item: GalleryAsset }) {
   );
 }
 
-export function MediaPage({ content }: { content: SiteContent }) {
+interface MediaPageProps {
+  content: SiteContent;
+  onNavigate: (page: PageId, topic?: string) => void;
+}
+
+export function MediaPage({ content, onNavigate }: MediaPageProps) {
   const { media, orgInfo: ORG_INFO } = content;
   const GALLERY_ASSETS = media.gallery;
   const [filter, setFilter] = useState<MediaFilter>('all');
@@ -338,6 +345,8 @@ export function MediaPage({ content }: { content: SiteContent }) {
           </div>
         </div>
       </section>
+
+      <FriendsSection content={content} onNavigate={onNavigate} />
 
       <AnimatePresence>
         {lightboxIndex !== null && lightboxItem && (
