@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import type { PageId, SiteContent } from '../data/spartaData';
+import { isSafeMediaUrl, type PageId, type SiteContent } from '../data/spartaData';
 import { SpartaImage } from '../components/SpartaImage';
 import { ContactForm } from '../components/ContactForm';
+import { FriendsSection } from '../components/FriendsSection';
+import { TeamLogo } from '../components/TeamLogo';
 import { ParallaxFrame, ScrollReveal } from '../components/MotionPrimitives';
 
 const EASE_CLEAN = [0.22, 1, 0.36, 1] as const;
@@ -17,22 +20,56 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
   const ORG_INFO = orgInfo;
   const MISSION_GOALS = content.mission.goals;
   const TEAMS = content.teams.items;
+  const [failedPhoto, setFailedPhoto] = useState('');
+  const hasPhoto = isSafeMediaUrl(home.heroBackground) && home.heroBackground !== failedPhoto;
   const previewAlts = ['Sa terena', 'Terenska aktivnost', 'Članovi SPARTA Crna Gora'];
   return (
     <div>
-      {/* 1. Minimalist Hero: SPARTA Helmet Logo + Organization Title */}
-      <section className="bg-white text-[#0B0B0C] border-b border-zinc-200">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-24 lg:py-28 flex flex-col items-center text-center">
+      {/* 1. Hero: fotografija u pozadini + logo na sredini */}
+      <section
+        className={`relative overflow-hidden border-b border-zinc-200 ${
+          hasPhoto ? 'bg-[#0B0B0C] text-white' : 'bg-white text-[#0B0B0C]'
+        }`}
+      >
+        {hasPhoto && (
+          <div className="absolute inset-0" aria-hidden="true">
+            <motion.img
+              key={home.heroBackground}
+              src={home.heroBackground}
+              alt=""
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, ease: EASE_CLEAN }}
+              onError={() => setFailedPhoto(home.heroBackground)}
+              className="w-full h-full object-cover object-center"
+            />
+            {/* Zatamnjenje: tekst ostaje čitljiv i preko svijetlih fotografija */}
+            <div className="absolute inset-0 bg-black/35" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+          </div>
+        )}
+
+        <div
+          className={`relative max-w-5xl mx-auto px-5 sm:px-8 py-14 sm:py-20 flex flex-col items-center justify-center text-center ${
+            hasPhoto ? 'min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-72px)]' : ''
+          }`}
+        >
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, ease: EASE_CLEAN }}
-            className="w-52 h-52 sm:w-64 sm:h-64"
+            className={
+              hasPhoto
+                ? 'w-52 h-52 sm:w-64 sm:h-64 rounded-full bg-white overflow-hidden flex items-center justify-center shadow-2xl'
+                : 'w-52 h-52 sm:w-64 sm:h-64'
+            }
           >
             <SpartaImage
               src={ORG_INFO.logoUrl}
               alt="SPARTA Crna Gora — zvanični grb i kaciga"
-              className="w-full h-full object-contain"
+              className={hasPhoto ? 'w-[76%] h-[76%] object-contain' : 'w-full h-full object-contain'}
             />
           </motion.div>
 
@@ -40,8 +77,8 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.12, ease: EASE_CLEAN }}
-            className="font-display uppercase tracking-tight text-[#0B0B0C] mt-8 leading-[1.02]"
-            style={{ fontSize: 'clamp(2rem, 4.6vw, 3.75rem)' }}
+            className="font-display uppercase tracking-tight mt-8 leading-[1.02]"
+            style={{ fontSize: 'clamp(1.75rem, 4.6vw, 3.5rem)' }}
           >
             {home.heroTitleTop}
             {home.heroTitleBottom && (
@@ -53,7 +90,9 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.22, ease: EASE_CLEAN }}
-            className="mt-5 text-base sm:text-lg text-zinc-600 max-w-2xl leading-relaxed"
+            className={`mt-5 text-base sm:text-lg max-w-2xl leading-relaxed ${
+              hasPhoto ? 'text-zinc-100' : 'text-zinc-600'
+            }`}
           >
             {home.heroLead}
           </motion.p>
@@ -67,7 +106,11 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
             <button
               type="button"
               onClick={() => onNavigate('misija')}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0B0B0C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-zinc-800 transition-colors cursor-pointer"
+              className={`inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                hasPhoto
+                  ? 'bg-white text-[#0B0B0C] hover:bg-zinc-200'
+                  : 'bg-[#0B0B0C] text-white hover:bg-zinc-800'
+              }`}
             >
               <span>Naša misija</span>
               <ArrowRight className="w-4 h-4" />
@@ -75,7 +118,11 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
             <button
               type="button"
               onClick={() => onNavigate('kontakt', 'Prijava za volontiranje')}
-              className="inline-flex items-center px-7 py-3.5 rounded-full border border-zinc-300 text-[#0B0B0C] text-xs sm:text-sm font-semibold uppercase tracking-wider hover:border-[#0B0B0C] transition-colors cursor-pointer"
+              className={`inline-flex items-center px-7 py-3.5 rounded-full border text-xs sm:text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                hasPhoto
+                  ? 'border-white/70 text-white hover:bg-white hover:text-[#0B0B0C]'
+                  : 'border-zinc-300 text-[#0B0B0C] hover:border-[#0B0B0C]'
+              }`}
             >
               Kontaktiraj nas
             </button>
@@ -157,27 +204,22 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
             </button>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {TEAMS.map((team, idx) => (
-              <ScrollReveal key={team.id} delay={idx * 0.08}>
-                <article
+              <ScrollReveal key={team.id} delay={idx * 0.06} className="h-full">
+                <button
+                  type="button"
                   onClick={() => onNavigate('timovi')}
-                  className="group cursor-pointer"
+                  className="h-full w-full text-left rounded-2xl border border-zinc-200 p-6 flex flex-col items-start hover:border-[#0B0B0C] transition-colors cursor-pointer"
                 >
-                  <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-100">
-                    <SpartaImage
-                      src={team.image}
-                      alt={team.name}
-                      className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
-                    />
-                  </div>
-                  <h3 className="font-display text-xl uppercase text-[#0B0B0C] mt-5">
+                  <TeamLogo src={team.image} name={team.name} size={content.teams.logoSize} />
+                  <h3 className="font-display text-xl uppercase text-[#0B0B0C] mt-5 break-words">
                     {team.name}
                   </h3>
-                  <p className="mt-2 text-sm text-zinc-600 leading-relaxed">
-                    {team.summary}
-                  </p>
-                </article>
+                  {team.summary && (
+                    <p className="mt-2 text-sm text-zinc-600 leading-relaxed">{team.summary}</p>
+                  )}
+                </button>
               </ScrollReveal>
             ))}
           </div>
@@ -224,7 +266,10 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 5. Clean Contact Section */}
+      {/* 5. Prijatelji organizacije */}
+      <FriendsSection content={content} onNavigate={onNavigate} />
+
+      {/* 6. Clean Contact Section */}
       <section className="bg-[#F7F7F6] py-20 sm:py-24">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
