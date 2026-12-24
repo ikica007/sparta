@@ -3,7 +3,7 @@
  * SPARTA — serverski dio admin panela (Vercel Function).
  *
  * Sve /api/* adrese se preko vercel.json preusmjeravaju ovdje:
- *   GET  /api/content            → sadržaj sajta (javno, keširano 60 s)
+ *   GET  /api/content            → sadržaj sajta (javno, keširano; keš se briše pri svakom čuvanju)
  *   GET  /api/content?fresh=1    → najnoviji sadržaj (samo za prijavljenog admina)
  *   PUT  /api/content            → čuvanje sadržaja (admin)
  *   GET  /api/admin/status       → { configured } — da li je admin nalog napravljen
@@ -25,10 +25,12 @@ import {
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { del, get, list, put } from '@vercel/blob';
+import { dangerouslyDeleteByTag } from '@vercel/functions';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 
 const CONTENT_PATH = 'site/content.json';
 const ADMIN_PREFIX = 'private/admin-';
+const CONTENT_CACHE_TAG = 'sparta-content';
 const BACKUP_PREFIX = 'backups/content-';
 const BACKUPS_TO_KEEP = 15;
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
@@ -291,18 +293,35 @@ async function getContent(request: Request, store: Store, url: URL): Promise<Res
   if (wantsFresh && !verifyToken(bearer(request))) {
     return json({ error: 'Niste prijavljeni.' }, 401);
   }
-  const text = await store.readText(CONTENT_PATH, wantsFresh);
-  const cache = wantsFresh
-    ? 'no-store'
-    : 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
+  // Uvijek čitamo najnoviju verziju iz skladišta; posjetioce opslužuje CDN keš,
+  // koji se briše čim admin sačuva izmjene (vidi purgeContentCache).
+  const text = await store.readText(CONTENT_PATH, true);
+  const cacheHeaders: Record<string, string> = wantsFresh
+    ? { 'Cache-Control': 'no-store' }
+    : {
+        'Cache-Control': 'public, max-age=0, s-maxage=300',
+        'Vercel-Cache-Tag': CONTENT_CACHE_TAG,
+      };
   if (!text) {
     // Još nije ništa sačuvano — sajt koristi podrazumijevani sadržaj.
-    return json({ error: 'Nema sačuvanog sadržaja.' }, 404, { 'Cache-Control': cache });
+    return json({ error: 'Nema sačuvanog sadržaja.' }, 404, { 'Cache-Control': 'no-store' });
   }
   return new Response(text, {
     status: 200,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...cacheHeaders },
   });
+}
+
+/** Briše keširani sadržaj na CDN-u da posjetioci odmah vide izmjene. */
+async function purgeContentCache(): Promise<boolean> {
+  if (!process.env.VERCEL) return false;
+  try {
+    await dangerouslyDeleteByTag(CONTENT_CACHE_TAG);
+    return true;
+  } catch (error) {
+    console.warn('[sparta] Brisanje keša nije uspjelo:', error);
+    return false;
+  }
 }
 
 async function saveContent(request: Request, store: Store): Promise<Response> {
@@ -323,6 +342,8 @@ async function saveContent(request: Request, store: Store): Promise<Response> {
 
   await store.writeText(CONTENT_PATH, text, { overwrite: true, randomSuffix: false, cacheSeconds: 60 });
 
+  const live = await purgeContentCache();
+
   // Rezervna kopija svakog čuvanja (čuva se zadnjih 15).
   try {
     const stamp = saved.updatedAt.replace(/[:.]/g, '-');
@@ -338,7 +359,7 @@ async function saveContent(request: Request, store: Store): Promise<Response> {
     console.warn('[sparta] Rezervna kopija nije uspjela:', error);
   }
 
-  return json({ ok: true, content: saved });
+  return json({ ok: true, live, content: saved });
 }
 
 async function adminStatus(store: Store): Promise<Response> {
