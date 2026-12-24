@@ -20,6 +20,7 @@ import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { MissionPage } from './pages/MissionPage';
 import { TeamsPage } from './pages/TeamsPage';
+import { ActionsPage } from './pages/ActionsPage';
 import { MediaPage } from './pages/MediaPage';
 import { ContactPage } from './pages/ContactPage';
 
@@ -183,7 +184,12 @@ export default function App() {
               {activePage === 'timovi' && (
                 <TeamsPage content={siteContent} onNavigate={handleNavigate} />
               )}
-              {activePage === 'slike-i-snimci' && <MediaPage content={siteContent} />}
+              {activePage === 'humanitarne-akcije' && (
+                <ActionsPage content={siteContent} onNavigate={handleNavigate} />
+              )}
+              {activePage === 'slike-i-snimci' && (
+                <MediaPage content={siteContent} onNavigate={handleNavigate} />
+              )}
               {activePage === 'kontakt' && (
                 <ContactPage content={siteContent} defaultTopic={contactTopic} />
               )}
