@@ -190,17 +190,20 @@ export const ORG_INFO: OrgInfo = {
   slogan: 'Snaga koja pomaže · Srce koje štiti',
   sloganLines: ['SNAGA KOJA POMAŽE', 'SRCE KOJE ŠTITI'],
   city: 'Bijelo Polje, Crna Gora',
-  coordinates: '43.0358° N, 19.7475° E',
+  coordinates: '43.0380° N, 19.7584° E',
   phoneDisplay: '+382 68 540 700',
   phoneHref: 'tel:+38268540700',
   email: 'dobrovoljnoudruzenjesparta@gmail.com',
   hours: 'Ponedjeljak – Petak, 09:00 – 15:00',
   facebookUrl: 'https://www.facebook.com/people/NVO-Sparta-Crna-Gora/61574981596112/',
   instagramUrl: 'https://www.instagram.com/sparta.cg/',
-  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Bijelo+Polje,+Montenegro',
-  googleDirectionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=Bijelo+Polje,+Montenegro',
+  // Google profil organizacije: https://maps.app.goo.gl/UA4WTHhZtsCVwwvw9
+  googleMapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Humanitarna%20Organizacija%20Sparta%20Crna%20Gora%2C%20Bijelo%20Polje&query_place_id=ChIJ8XfGEgCjUhMRj4PPsoW9X_4',
+  googleDirectionsUrl:
+    'https://www.google.com/maps/dir/?api=1&destination=Humanitarna%20Organizacija%20Sparta%20Crna%20Gora%2C%20Bijelo%20Polje&destination_place_id=ChIJ8XfGEgCjUhMRj4PPsoW9X_4',
   googleMapsEmbedUrl:
-    'https://maps.google.com/maps?q=Bijelo%20Polje,%20Montenegro&t=&z=14&ie=UTF8&iwloc=&output=embed',
+    'https://maps.google.com/maps?q=Humanitarna%20Organizacija%20Sparta%20Crna%20Gora%2C%20Bijelo%20Polje&t=&z=16&ie=UTF8&iwloc=&output=embed',
   logoUrl: '/media/sparta-hero-logo.jpg',
 };
 
@@ -619,6 +622,15 @@ function mergeDeep<T>(base: T, incoming: unknown): T {
   return incoming as T;
 }
 
+/** Stara, opšta lokacija (samo grad) koja je ranije sačuvana u sadržaju sajta. */
+function isOldGenericPlace(mapsUrl: string): boolean {
+  try {
+    return new URL(mapsUrl).searchParams.get('query') === 'Bijelo Polje, Montenegro';
+  } catch {
+    return false;
+  }
+}
+
 export function normalizeSiteContent(raw: unknown): SiteContent {
   const merged = mergeDeep(DEFAULT_SITE_CONTENT, raw);
   const asString = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -628,6 +640,12 @@ export function normalizeSiteContent(raw: unknown): SiteContent {
   // Linkovi smiju biti samo https / tel: / mailto: — zaštita od zlonamjernih adresa.
   const org = merged.orgInfo;
   const fallbackOrg = DEFAULT_SITE_CONTENT.orgInfo;
+  if (isOldGenericPlace(org.googleMapsUrl)) {
+    org.googleMapsUrl = fallbackOrg.googleMapsUrl;
+    org.googleDirectionsUrl = fallbackOrg.googleDirectionsUrl;
+    org.googleMapsEmbedUrl = fallbackOrg.googleMapsEmbedUrl;
+    org.coordinates = fallbackOrg.coordinates;
+  }
   const httpsOnly = (v: string, fallback: string) => (/^https:\/\//i.test(v.trim()) ? v.trim() : fallback);
   org.facebookUrl = httpsOnly(org.facebookUrl, fallbackOrg.facebookUrl);
   org.instagramUrl = httpsOnly(org.instagramUrl, fallbackOrg.instagramUrl);
