@@ -267,7 +267,7 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
       </section>
 
       {/* 5. Prijatelji organizacije */}
-      <FriendsSection content={content} onNavigate={onNavigate} />
+      <FriendsSection content={content} />
 
       {/* 6. Clean Contact Section */}
       <section className="bg-[#F7F7F6] py-20 sm:py-24">
@@ -311,6 +311,7 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
             <ScrollReveal delay={0.08} className="lg:col-span-7">
               <ContactForm
                 compact
+                phoneHref={orgInfo.phoneHref}
                 email={orgInfo.email}
                 extraTopics={TEAMS.map((t) => t.name)}
               />
