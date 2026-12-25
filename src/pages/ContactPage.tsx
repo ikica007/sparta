@@ -89,6 +89,7 @@ export function ContactPage({ content, defaultTopic }: ContactPageProps) {
               <ContactForm
                 key={defaultTopic || 'default'}
                 defaultTopic={defaultTopic}
+                phoneHref={ORG_INFO.phoneHref}
                 email={ORG_INFO.email}
                 extraTopics={content.teams.items.map((t) => t.name)}
               />

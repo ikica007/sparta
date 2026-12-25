@@ -194,10 +194,10 @@ export default function App() {
                 <ActionsPage content={siteContent} onNavigate={handleNavigate} />
               )}
               {activePage === 'slike-i-snimci' && (
-                <MediaPage content={siteContent} onNavigate={handleNavigate} />
+                <MediaPage content={siteContent} />
               )}
               {shownPage === 'prijatelji' && (
-                <FriendsSection content={siteContent} onNavigate={handleNavigate} asPage />
+                <FriendsSection content={siteContent} asPage />
               )}
               {activePage === 'kontakt' && (
                 <ContactPage content={siteContent} defaultTopic={contactTopic} />

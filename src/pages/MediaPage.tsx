@@ -12,7 +12,6 @@ import {
   getEmbedVideoUrl,
   getVideoThumbnail,
   type GalleryAsset,
-  type PageId,
   type SiteContent,
 } from '../data/spartaData';
 import { SpartaImage } from '../components/SpartaImage';
@@ -66,12 +65,7 @@ function GalleryThumb({ item }: { item: GalleryAsset }) {
   );
 }
 
-interface MediaPageProps {
-  content: SiteContent;
-  onNavigate: (page: PageId, topic?: string) => void;
-}
-
-export function MediaPage({ content, onNavigate }: MediaPageProps) {
+export function MediaPage({ content }: { content: SiteContent }) {
   const { media, orgInfo: ORG_INFO } = content;
   const GALLERY_ASSETS = media.gallery;
   const [filter, setFilter] = useState<MediaFilter>('all');
@@ -346,7 +340,7 @@ export function MediaPage({ content, onNavigate }: MediaPageProps) {
         </div>
       </section>
 
-      <FriendsSection content={content} onNavigate={onNavigate} />
+      <FriendsSection content={content} />
 
       <AnimatePresence>
         {lightboxIndex !== null && lightboxItem && (

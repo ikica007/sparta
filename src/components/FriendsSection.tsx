@@ -1,16 +1,18 @@
-import { ArrowRight, ExternalLink, Plus } from 'lucide-react';
-import { toExternalUrl, type Friend, type PageId, type SiteContent } from '../data/spartaData';
+import { ExternalLink, Mail, Plus } from 'lucide-react';
+import { toExternalUrl, type Friend, type SiteContent } from '../data/spartaData';
 import { SpartaImage } from './SpartaImage';
 import { ScrollReveal } from './MotionPrimitives';
 
 interface FriendsSectionProps {
   content: SiteContent;
-  onNavigate: (page: PageId, topic?: string) => void;
   /** Kad je sekcija samostalna stranica, naslov je glavni naslov (h1). */
   asPage?: boolean;
 }
 
 const EMPTY_SLOTS = 4;
+const MAIL_SUBJECT = 'Prijatelj organizacije';
+const MAIL_BODY =
+  'Zdravo,\n\nželimo da postanemo prijatelj organizacije SPARTA Crna Gora.\n\nIme firme: \nKontakt osoba: \nTelefon: \n';
 
 function FriendCard({ friend }: { friend: Friend }) {
   const href = toExternalUrl(friend.url);
@@ -54,12 +56,13 @@ function FriendCard({ friend }: { friend: Friend }) {
   );
 }
 
-export function FriendsSection({ content, onNavigate, asPage = false }: FriendsSectionProps) {
+export function FriendsSection({ content, asPage = false }: FriendsSectionProps) {
   const { friends } = content;
   if (!friends.visible) return null;
   const items = friends.items.filter((f) => f.logo || f.name.trim());
   const Heading = asPage ? 'h1' : 'h2';
-  const openContact = () => onNavigate('kontakt', 'Prijatelj organizacije');
+  const { email } = content.orgInfo;
+  const mailHref = `mailto:${email}?subject=${encodeURIComponent(MAIL_SUBJECT)}&body=${encodeURIComponent(MAIL_BODY)}`;
 
   return (
     <section
@@ -78,14 +81,17 @@ export function FriendsSection({ content, onNavigate, asPage = false }: FriendsS
               </p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={openContact}
-            className="self-start sm:self-auto shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-full border border-zinc-300 text-[#0B0B0C] text-xs font-semibold uppercase tracking-wider hover:border-[#0B0B0C] transition-colors cursor-pointer"
-          >
-            <span>Postani prijatelj</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="shrink-0 sm:text-right">
+            <a
+              href={mailHref}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B0B0C] text-white text-xs font-semibold uppercase tracking-wider hover:bg-zinc-800 transition-colors"
+            >
+              <span>Postani prijatelj</span>
+              <Mail className="w-4 h-4" />
+            </a>
+            {/* Adresa je vidljiva i za one kojima se mail program ne otvara na klik */}
+            <p className="mt-2 text-xs text-zinc-500 break-all">{email}</p>
+          </div>
         </ScrollReveal>
 
         {items.length > 0 ? (
@@ -102,14 +108,13 @@ export function FriendsSection({ content, onNavigate, asPage = false }: FriendsS
           <ul className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {Array.from({ length: EMPTY_SLOTS }, (_, i) => (
               <li key={i}>
-                <button
-                  type="button"
-                  onClick={openContact}
-                  className="w-full h-44 rounded-2xl border-2 border-dashed border-zinc-300 bg-[#F7F7F6] p-4 flex flex-col items-center justify-center gap-3 text-sm font-semibold text-zinc-500 hover:border-[#0B0B0C] hover:text-[#0B0B0C] transition-colors cursor-pointer"
+                <a
+                  href={mailHref}
+                  className="w-full h-44 rounded-2xl border-2 border-dashed border-zinc-300 bg-[#F7F7F6] p-4 flex flex-col items-center justify-center gap-3 text-sm font-semibold text-zinc-500 hover:border-[#0B0B0C] hover:text-[#0B0B0C] transition-colors"
                 >
                   <Plus className="w-5 h-5" />
                   <span>Mjesto za vaš logo</span>
-                </button>
+                </a>
               </li>
             ))}
           </ul>
