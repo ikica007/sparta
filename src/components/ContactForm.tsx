@@ -1,14 +1,22 @@
 import { useState, FormEvent } from 'react';
-import { CheckCircle2, AlertCircle, Send, Mail } from 'lucide-react';
+import { AlertCircle, Mail, MessageCircle } from 'lucide-react';
+import { whatsAppUrl } from '../data/spartaData';
 
 interface ContactFormProps {
   defaultTopic?: string;
   compact?: boolean;
+  /** Telefon organizacije (tel:+382...) na čiji WhatsApp stižu poruke. */
+  phoneHref: string;
   email: string;
   extraTopics?: string[];
 }
 
-const BASE_TOPICS = ['Opšti upit', 'Prijava za volontiranje', 'Obuka iz prve pomoći'];
+const BASE_TOPICS = [
+  'Opšti upit',
+  'Potrebna mi je pomoć',
+  'Prijava za volontiranje',
+  'Obuka iz prve pomoći',
+];
 
 interface FormErrors {
   name?: string;
@@ -20,6 +28,7 @@ interface FormErrors {
 export function ContactForm({
   defaultTopic = 'Opšti upit',
   compact = false,
+  phoneHref,
   email: orgEmail,
   extraTopics = [],
 }: ContactFormProps) {
@@ -40,7 +49,7 @@ export function ContactForm({
       nextErrors.name = 'Unesite ime i prezime.';
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
+    if (email.trim() && !emailRegex.test(email.trim())) {
       nextErrors.email = 'Unesite ispravnu email adresu.';
     }
     if (phone.trim() && !/^[+\d\s()-]{6,20}$/.test(phone.trim())) {
@@ -52,11 +61,29 @@ export function ContactForm({
     return nextErrors;
   };
 
+  const text = [
+    `Tema: ${topic}`,
+    `Ime i prezime: ${name.trim()}`,
+    ...(phone.trim() ? [`Telefon: ${phone.trim()}`] : []),
+    ...(email.trim() ? [`Email: ${email.trim()}`] : []),
+    '',
+    message.trim(),
+  ].join('\n');
+  const mailtoHref = `mailto:${orgEmail}?subject=${encodeURIComponent(
+    `${topic} — ${name.trim()}`
+  )}&body=${encodeURIComponent(text)}`;
+  const chatUrl = whatsAppUrl(phoneHref);
+  // Ako broj u adminu nije ispravan za WhatsApp, poruka ide mailom da se ne izgubi.
+  const sendHref = chatUrl.startsWith('https://')
+    ? `${chatUrl}?text=${encodeURIComponent(text)}`
+    : mailtoHref;
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const validationErrors = validate();
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length === 0) {
+      window.open(sendHref, '_blank', 'noopener,noreferrer');
       setSubmitted(true);
     }
   };
@@ -71,33 +98,33 @@ export function ContactForm({
     setSubmitted(false);
   };
 
-  const mailtoHref = `mailto:${orgEmail}?subject=${encodeURIComponent(
-    `[SPARTA Web] ${topic} — ${name || 'Novi upit'}`
-  )}&body=${encodeURIComponent(
-    `Ime i prezime: ${name}\nEmail: ${email}\nTelefon: ${phone || 'Nije naveden'}\nTema: ${topic}\n\nPoruka:\n${message}`
-  )}`;
-
   if (submitted) {
     return (
       <div className="bg-white rounded-2xl border border-zinc-200 p-8 sm:p-10">
         <div className="flex items-start gap-4">
-          <CheckCircle2 className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" />
+          <MessageCircle className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-display text-xl uppercase text-[#0B0B0C]">
-              Poruka je poslata
-            </h3>
+            <h3 className="font-display text-xl uppercase text-[#0B0B0C]">Još jedan korak</h3>
             <p className="mt-2 text-sm sm:text-base text-zinc-600 leading-relaxed">
-              Hvala vam, <span className="font-semibold text-[#0B0B0C]">{name}</span>. Vaš upit (
-              {topic}) je zabilježen. Odgovorićemo vam na{' '}
-              <span className="font-medium text-[#0B0B0C]">{email}</span>.
+              Vaša poruka je upisana u WhatsApp. Pritisnite „Pošalji“ u WhatsAppu da bi stigla do
+              nas. Ako se WhatsApp nije otvorio, otvorite ga ovdje ili nam pošaljite mail.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
-                href={mailtoHref}
+                href={sendHref}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B0B0C] text-white text-xs font-semibold uppercase tracking-wider hover:bg-zinc-800 transition-colors"
               >
+                <MessageCircle className="w-4 h-4" />
+                <span>Otvori WhatsApp</span>
+              </a>
+              <a
+                href={mailtoHref}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-zinc-300 text-[#0B0B0C] text-xs font-medium hover:bg-zinc-100 transition-colors"
+              >
                 <Mail className="w-4 h-4" />
-                <span>Otvori u email klijentu</span>
+                <span>Pošalji mailom</span>
               </a>
               <button
                 type="button"
@@ -152,7 +179,7 @@ export function ContactForm({
 
         <div>
           <label htmlFor="contact-email" className="block text-sm font-medium text-[#0B0B0C] mb-1.5">
-            Email adresa
+            Email adresa (opciono)
           </label>
           <input
             id="contact-email"
@@ -228,6 +255,7 @@ export function ContactForm({
         <textarea
           id="contact-message"
           rows={compact ? 4 : 5}
+          maxLength={1500}
           value={message}
           onChange={(e) => {
             setMessage(e.target.value);
@@ -252,8 +280,8 @@ export function ContactForm({
           type="submit"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B0B0C] text-white text-xs font-semibold uppercase tracking-wider hover:bg-zinc-800 transition-colors cursor-pointer"
         >
-          <span>Pošalji</span>
-          <Send className="w-3.5 h-3.5" />
+          <span>Pošalji na WhatsApp</span>
+          <MessageCircle className="w-4 h-4" />
         </button>
       </div>
     </form>
