@@ -1,20 +1,22 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X, ArrowRight } from 'lucide-react';
-import { NAV_ITEMS, type OrgInfo, type PageId } from '../data/spartaData';
+import { NAV_ITEMS, whatsAppUrl, type OrgInfo, type PageId } from '../data/spartaData';
 import { SpartaImage } from './SpartaImage';
 
 const EASE_CLEAN = [0.22, 1, 0.36, 1] as const;
 
 interface NavbarProps {
   orgInfo: OrgInfo;
+  /** Stranice koje je admin sakrio. */
+  hiddenPages: PageId[];
   activePage: PageId;
   onNavigate: (page: PageId) => void;
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
 }
 
-export function Navbar({ orgInfo, activePage, onNavigate, menuOpen, setMenuOpen }: NavbarProps) {
+export function Navbar({ orgInfo, hiddenPages, activePage, onNavigate, menuOpen, setMenuOpen }: NavbarProps) {
   const ORG_INFO = orgInfo;
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -33,7 +35,8 @@ export function Navbar({ orgInfo, activePage, onNavigate, menuOpen, setMenuOpen 
     };
   }, [menuOpen]);
 
-  const topNavItems = NAV_ITEMS.filter((item) => item.id !== 'kontakt');
+  const menuItems = NAV_ITEMS.filter((item) => !hiddenPages.includes(item.id));
+  const topNavItems = menuItems.filter((item) => item.id !== 'kontakt');
 
   const handleSelectPage = (page: PageId) => {
     onNavigate(page);
@@ -72,7 +75,7 @@ export function Navbar({ orgInfo, activePage, onNavigate, menuOpen, setMenuOpen 
                   key={item.id}
                   type="button"
                   onClick={() => handleSelectPage(item.id)}
-                  className={`relative py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`${item.id === 'prijatelji' ? 'hidden xl:block ' : ''}relative py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isActive
                       ? 'text-[#0B0B0C] font-semibold'
                       : 'text-zinc-500 hover:text-[#0B0B0C]'
@@ -170,7 +173,7 @@ export function Navbar({ orgInfo, activePage, onNavigate, menuOpen, setMenuOpen 
                 </div>
 
                 <nav className="px-7 py-8 space-y-1">
-                  {NAV_ITEMS.map((item, idx) => {
+                  {menuItems.map((item, idx) => {
                     const isActive = activePage === item.id;
                     return (
                       <motion.button
@@ -207,7 +210,13 @@ export function Navbar({ orgInfo, activePage, onNavigate, menuOpen, setMenuOpen 
               <div className="px-7 py-6 border-t border-zinc-200 text-sm text-zinc-600 space-y-1.5">
                 <p className="font-semibold text-[#0B0B0C]">{ORG_INFO.city}</p>
                 <p>
-                  <a href={ORG_INFO.phoneHref} className="hover:text-[#0B0B0C] tabular-nums">
+                  <a
+                    href={whatsAppUrl(ORG_INFO.phoneHref)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`WhatsApp ${ORG_INFO.phoneDisplay}`}
+                    className="hover:text-[#0B0B0C] tabular-nums"
+                  >
                     {ORG_INFO.phoneDisplay}
                   </a>
                 </p>

@@ -6,6 +6,7 @@ import { ScrollReveal } from './MotionPrimitives';
 
 interface MapAndFooterProps {
   orgInfo: OrgInfo;
+  hiddenPages: PageId[];
   onNavigate: (page: PageId) => void;
   adminToken: string | null;
   onAdminLoginSuccess: (token: string, email: string) => void;
@@ -13,6 +14,7 @@ interface MapAndFooterProps {
 
 export function MapAndFooter({
   orgInfo,
+  hiddenPages,
   onNavigate,
   adminToken,
   onAdminLoginSuccess,
@@ -124,7 +126,7 @@ export function MapAndFooter({
             </div>
 
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {NAV_ITEMS.map((item) => (
+              {NAV_ITEMS.filter((item) => !hiddenPages.includes(item.id)).map((item) => (
                 <button
                   key={item.id}
                   type="button"

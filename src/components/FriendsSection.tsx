@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, ExternalLink, Plus } from 'lucide-react';
 import { toExternalUrl, type Friend, type PageId, type SiteContent } from '../data/spartaData';
 import { SpartaImage } from './SpartaImage';
 import { ScrollReveal } from './MotionPrimitives';
@@ -6,7 +6,11 @@ import { ScrollReveal } from './MotionPrimitives';
 interface FriendsSectionProps {
   content: SiteContent;
   onNavigate: (page: PageId, topic?: string) => void;
+  /** Kad je sekcija samostalna stranica, naslov je glavni naslov (h1). */
+  asPage?: boolean;
 }
+
+const EMPTY_SLOTS = 4;
 
 function FriendCard({ friend }: { friend: Friend }) {
   const href = toExternalUrl(friend.url);
@@ -50,10 +54,12 @@ function FriendCard({ friend }: { friend: Friend }) {
   );
 }
 
-export function FriendsSection({ content, onNavigate }: FriendsSectionProps) {
+export function FriendsSection({ content, onNavigate, asPage = false }: FriendsSectionProps) {
   const { friends } = content;
   if (!friends.visible) return null;
   const items = friends.items.filter((f) => f.logo || f.name.trim());
+  const Heading = asPage ? 'h1' : 'h2';
+  const openContact = () => onNavigate('kontakt', 'Prijatelj organizacije');
 
   return (
     <section
@@ -63,9 +69,9 @@ export function FriendsSection({ content, onNavigate }: FriendsSectionProps) {
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
-            <h2 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-[#0B0B0C]">
+            <Heading className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-[#0B0B0C]">
               {friends.title}
-            </h2>
+            </Heading>
             {friends.lead && (
               <p className="mt-2 text-base text-zinc-600 max-w-2xl whitespace-pre-line">
                 {friends.lead}
@@ -74,7 +80,7 @@ export function FriendsSection({ content, onNavigate }: FriendsSectionProps) {
           </div>
           <button
             type="button"
-            onClick={() => onNavigate('kontakt', 'Prijatelj organizacije')}
+            onClick={openContact}
             className="self-start sm:self-auto shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-full border border-zinc-300 text-[#0B0B0C] text-xs font-semibold uppercase tracking-wider hover:border-[#0B0B0C] transition-colors cursor-pointer"
           >
             <span>Postani prijatelj</span>
@@ -82,13 +88,28 @@ export function FriendsSection({ content, onNavigate }: FriendsSectionProps) {
           </button>
         </ScrollReveal>
 
-        {items.length > 0 && (
+        {items.length > 0 ? (
           <ul className="mt-12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {items.map((friend, idx) => (
               <li key={friend.id}>
                 <ScrollReveal delay={Math.min(idx, 8) * 0.04} className="h-full">
                   <FriendCard friend={friend} />
                 </ScrollReveal>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {Array.from({ length: EMPTY_SLOTS }, (_, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={openContact}
+                  className="w-full h-44 rounded-2xl border-2 border-dashed border-zinc-300 bg-[#F7F7F6] p-4 flex flex-col items-center justify-center gap-3 text-sm font-semibold text-zinc-500 hover:border-[#0B0B0C] hover:text-[#0B0B0C] transition-colors cursor-pointer"
+                >
+                  <Plus className="w-5 h-5" />
+                  <span>Mjesto za vaš logo</span>
+                </button>
               </li>
             ))}
           </ul>
