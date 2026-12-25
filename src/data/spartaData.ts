@@ -5,6 +5,7 @@ export type PageId =
   | 'timovi'
   | 'humanitarne-akcije'
   | 'slike-i-snimci'
+  | 'prijatelji'
   | 'kontakt'
   | 'admin';
 
@@ -251,8 +252,15 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'Autentična foto-dokumentacija i terenski video prikazi',
   },
   {
-    id: 'kontakt',
+    id: 'prijatelji',
     number: '07',
+    label: 'Prijatelji organizacije',
+    shortLabel: 'Prijatelji',
+    description: 'Firme i pojedinci koji podržavaju rad organizacije',
+  },
+  {
+    id: 'kontakt',
+    number: '08',
     label: 'Kontakt i lokacija',
     shortLabel: 'Kontakt',
     description: 'Prijava za volontiranje, obuke i direktna podrška',
@@ -743,6 +751,14 @@ export function isSafeMediaUrl(src: string | undefined | null): src is string {
   } catch {
     return false;
   }
+}
+
+/** WhatsApp link za broj telefona. Lokalni brojevi (0xx) dobijaju pozivni broj Crne Gore. */
+export function whatsAppUrl(phoneHref: string): string {
+  let digits = phoneHref.replace(/^tel:/, '').replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  else if (digits.startsWith('0')) digits = `382${digits.slice(1)}`;
+  return digits.length >= 8 ? `https://wa.me/${digits}` : phoneHref;
 }
 
 /** Link ka sajtu prijatelja: „firma.me“ postaje https://firma.me, sve što nije web adresa se odbacuje. */
