@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import { isSafeMediaUrl, type PageId, type SiteContent } from '../data/spartaData';
+import { isSafeMediaUrl, whatsAppUrl, type PageId, type SiteContent } from '../data/spartaData';
 import { SpartaImage } from '../components/SpartaImage';
 import { ContactForm } from '../components/ContactForm';
 import { FriendsSection } from '../components/FriendsSection';
@@ -281,8 +281,13 @@ export function HomePage({ content, onNavigate }: HomePageProps) {
 
               <div className="mt-8 space-y-3 text-sm text-zinc-700">
                 <p>
-                  <span className="text-zinc-500 block text-xs">Telefon</span>
-                  <a href={ORG_INFO.phoneHref} className="font-semibold text-[#0B0B0C] tabular-nums">
+                  <span className="text-zinc-500 block text-xs">Telefon / WhatsApp</span>
+                  <a
+                    href={whatsAppUrl(ORG_INFO.phoneHref)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#0B0B0C] tabular-nums hover:underline underline-offset-4"
+                  >
                     {ORG_INFO.phoneDisplay}
                   </a>
                 </p>

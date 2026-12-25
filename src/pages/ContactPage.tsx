@@ -1,5 +1,5 @@
 import { ExternalLink } from 'lucide-react';
-import type { SiteContent } from '../data/spartaData';
+import { whatsAppUrl, type SiteContent } from '../data/spartaData';
 import { ContactForm } from '../components/ContactForm';
 import { ScrollReveal } from '../components/MotionPrimitives';
 
@@ -34,10 +34,12 @@ export function ContactPage({ content, defaultTopic }: ContactPageProps) {
             <ScrollReveal className="lg:col-span-5 space-y-6">
               <div className="bg-white rounded-2xl border border-zinc-200 p-7 space-y-4 text-sm">
                 <div>
-                  <span className="text-xs text-zinc-500 block">Telefon</span>
+                  <span className="text-xs text-zinc-500 block">Telefon / WhatsApp</span>
                   <a
-                    href={ORG_INFO.phoneHref}
-                    className="text-base font-semibold text-[#0B0B0C] tabular-nums"
+                    href={whatsAppUrl(ORG_INFO.phoneHref)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-base font-semibold text-[#0B0B0C] tabular-nums hover:underline underline-offset-4"
                   >
                     {ORG_INFO.phoneDisplay}
                   </a>

@@ -15,6 +15,7 @@ import {
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { MapAndFooter } from './components/MapAndFooter';
+import { FriendsSection } from './components/FriendsSection';
 import { LoadingScreen, ScrollProgressBar } from './components/MotionPrimitives';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
@@ -107,6 +108,10 @@ export default function App() {
     };
   }, []);
 
+  // Ako admin sakrije prijatelje, nestaju i iz menija, a stari link vodi na početnu.
+  const hiddenPages: PageId[] = siteContent.friends.visible ? [] : ['prijatelji'];
+  const shownPage: PageId = hiddenPages.includes(activePage) ? 'pocetna' : activePage;
+
   const handleAdminLogin = (tok: string, mail: string) => {
     setAdminToken(tok);
     setAdminEmail(mail);
@@ -156,7 +161,8 @@ export default function App() {
 
         <Navbar
           orgInfo={siteContent.orgInfo}
-          activePage={activePage}
+          hiddenPages={hiddenPages}
+          activePage={shownPage}
           onNavigate={(page) => handleNavigate(page)}
           menuOpen={menuOpen}
           setMenuOpen={setMenuOpen}
@@ -166,13 +172,13 @@ export default function App() {
           <ErrorBoundary resetKey={activePage}>
           <AnimatePresence mode="wait">
             <motion.div
-              key={activePage}
+              key={shownPage}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.28, ease: EASE_CLEAN }}
             >
-              {activePage === 'pocetna' && (
+              {shownPage === 'pocetna' && (
                 <HomePage content={siteContent} onNavigate={handleNavigate} />
               )}
               {activePage === 'o-organizaciji' && (
@@ -189,6 +195,9 @@ export default function App() {
               )}
               {activePage === 'slike-i-snimci' && (
                 <MediaPage content={siteContent} onNavigate={handleNavigate} />
+              )}
+              {shownPage === 'prijatelji' && (
+                <FriendsSection content={siteContent} onNavigate={handleNavigate} asPage />
               )}
               {activePage === 'kontakt' && (
                 <ContactPage content={siteContent} defaultTopic={contactTopic} />
@@ -221,6 +230,7 @@ export default function App() {
           <ErrorBoundary resetKey={activePage}>
           <MapAndFooter
             orgInfo={siteContent.orgInfo}
+            hiddenPages={hiddenPages}
             onNavigate={(page) => handleNavigate(page)}
             adminToken={adminToken}
             onAdminLoginSuccess={handleAdminLogin}

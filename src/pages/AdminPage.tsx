@@ -986,6 +986,7 @@ export function AdminPage({
                   onChange={(v) =>
                     set('orgInfo', { phoneDisplay: v, phoneHref: `tel:${v.replace(/[^\d+]/g, '')}` })
                   }
+                  hint="Klik na broj na sajtu otvara WhatsApp."
                 />
                 <TextField
                   label="Email"
@@ -1588,7 +1589,7 @@ export function AdminPage({
           <>
             <Section
               title="Sekcija „Prijatelji organizacije“"
-              hint="Nalazi se ispod slika i snimaka, na početnoj i na stranici Slike i snimci."
+              hint="Ima svoju stranicu u meniju, a vidi se i ispod slika i snimaka na početnoj i na stranici Slike i snimci."
             >
               <TextField
                 label="Naslov"
